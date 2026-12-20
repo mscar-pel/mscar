@@ -94,6 +94,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hist{border-top:1px solid var(--line);padding:10px 0}
 .fab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:30;border:0;border-radius:999px;background:var(--orange);color:#fff;box-shadow:0 6px 18px rgba(10,22,112,.35);padding:14px 20px 14px 16px;display:flex;gap:8px;align-items:center;cursor:pointer;font-family:var(--font-d);font-weight:700;font-size:19px}
 .fab svg{width:24px;height:24px;fill:currentColor}
+.fab2{position:fixed;right:16px;bottom:calc(72px + 62px + env(safe-area-inset-bottom));z-index:30;border:0;border-radius:999px;width:52px;height:52px;background:var(--navy,#0a1670);color:#fff;box-shadow:0 6px 18px rgba(10,22,112,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;margin-right:2px}
+.fab2 svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.chk{margin:8px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.chk div{display:flex;gap:6px;padding:2px 0}.chk .k{min-width:72px;font-weight:700}.chk .ok{color:var(--ok)}.chk .no{color:var(--warn)}
 .tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:3px solid var(--line)}
 .tl li{position:relative;margin:0 0 14px;padding-left:16px}
 .tl li::before{content:"";position:absolute;left:-27px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--blue);border:3px solid var(--bg)}
@@ -102,7 +106,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tl-detail{display:none;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:12px;margin-top:-6px}
 .tl-detail.open{display:block}
 .printonly{display:none}
-@media print{.top,.nav,.fab,.noprint,.toast{display:none!important}body{background:#fff;color:#000}.card,.tl-head,.tl-detail{border-color:#bbb;box-shadow:none}.tl-detail{display:block!important}.printonly{display:block}.wrap{padding:0;max-width:none}.pill{border:1px solid #999}}
+@media print{.top,.nav,.fab,.fab2,.noprint,.toast{display:none!important}body{background:#fff;color:#000}.card,.tl-head,.tl-detail{border-color:#bbb;box-shadow:none}.tl-detail{display:block!important}.printonly{display:block}.wrap{padding:0;max-width:none}.pill{border:1px solid #999}}
 .kpis3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .kpis3 .kpi b{font-size:22px}
 details.card>summary{cursor:pointer;font-family:var(--font-d);font-size:20px;font-weight:700;list-style:none}
@@ -344,20 +348,126 @@ function aplicarGeral(s,L,marcados){
   });
   return{n,irEnviar,irWa};
 }
+/* ---------- ditado: novo serviço (qualquer ordem, completa o que falta) ---------- */
+const NW={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,meia:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,trezentos:300,quatrocentos:400,quinhentos:500,seiscentos:600,setecentos:700,oitocentos:800,novecentos:900};
+function numPalavras(ws){
+  let tot=0,cur=0,any=false;
+  for(const w of ws){
+    if(w==='e')continue;
+    if(w==='mil'){tot+=(cur||1)*1000;cur=0;any=true;continue}
+    if(w in NW){cur+=NW[w];any=true;continue}
+    if(/^\d+$/.test(w)){cur+=+w;any=true;continue}
+    return null;
+  }
+  return any?tot+cur:null;
+}
+const V_COR=/^(branc[oa]|pret[oa]|prat[ae]|cinza|vermelh[oa]|azul|verde|amarel[oa]|marrom|bege|dourad[oa]|laranja|vinho|grafite|roxo|rosa|chumbo|champagne)$/;
+const V_CORMOD=/^(escur[oa]|clar[oa]|metalizad[oa]|perolad[oa]|fosc[oa])$/;
+const V_MARCA=/^(chevrolet|gm|fiat|volkswagen|vw|ford|renault|honda|toyota|hyundai|peugeot|citroen|nissan|jeep|mitsubishi|kia|chery|bmw|audi|mercedes|suzuki|volvo|caoa)$/;
+const V_MODELO=new Set('gol uno palio onix hb20 corsa celta fiesta ka fox polo civic corolla hilux strada saveiro siena fusca kwid argo mobi cruze tracker creta renegade compass s10 ranger sandero logan duster prisma cobalt spin montana toro fiorino doblo punto idea meriva zafira astra vectra focus ecosport jetta golf virtus tcross nivus city fit hrv etios yaris clio megane captur kicks march versa sentra frontier l200 pajero tucson elantra i30 picanto sportage sorento soul cerato bongo tiggo fusion kombi parati voyage up amarok tiguan santana brasilia variant gol206 206 207 208 307 308 c3 c4 xsara twingo bora uno mille elba tempra tipo marea stilo linea bravo cronos pulse fastback mercedes'.split(' '));
+const V_MTAIL=/^(\d[.,]\d|flex|turbo|tsi|g[3-8]|ls|lt|ltz|sedan|hatch|diesel|plus|sport|gli|xei|mpi|vht|automatico|manual)$/;
+const V_KW=/^(placa|modelo|ano|cor|km|kms|quilometragem|quilometro|quilometros|cliente|nome|proprietario|dono|carro|veiculo|automovel|marca)$/;
+const V_DESCKW=/^(problema|defeito|queixa|reclamacao|reclama|servico|motivo|veio|trouxe|pediu|precisa|quer|sintoma|apresenta)$/;
+const V_SINT=/^(barulho|barulhos|ruido|ruidos|vibrando|vibracao|vazando|vazamento|luz|esquentando|superaquecendo|falhando|puxando|revisao|alinhamento|balanceamento|batendo|estalando|rangendo|fumaca|nao|freio|freios|suspensao|motor|embreagem|cambio|direcao)$/;
+const V_FILL=/^(ne|ta|entao|ai|bom|ah|hum|tipo|assim|ok|pronto)$/;
+const V_ACR=/^(hb20|s10|i30|l200|vw|gm|tsi|ls|lt|ltz|gli|xei|mpi|vht|hrv|tcross|bmw|g[3-8]|abs|suv)$/;
+const nomeProp=t=>t.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/\b(Da|De|Do|Dos|Das|E)\b/g,m=>m.toLowerCase());
 function interpretarVeiculo(text){
-  const t=String(text||'');const out={};
-  const kw='placa|modelo|ano|cor|km|quilometragem|cliente|nome|problema|defeito|queixa|servi[cç]o|reclama|data';
-  const campo=nome=>{const m=t.match(new RegExp('\\b(?:'+nome+')\\b[:\\s]+(.+?)(?=\\s+\\b(?:'+kw+')\\b|$)','i'));return m?m[1].trim().replace(/[.,;]+$/,''):''};
-  const pl=t.match(/\bplaca\b[:\s]*([A-Za-z0-9 \-]{5,14})/i);
-  if(pl){const raw=pl[1].replace(/[\s\-]/g,'').toUpperCase().slice(0,7);if(raw.length>=7)out.placa=raw}
-  const mo=campo('modelo|carro|ve[ií]culo');if(mo)out.modelo=CAP(mo);
-  const an=t.match(/\bano\b[:\s]*(19\d{2}|20\d{2})/i);if(an)out.ano=an[1];
-  const co=campo('cor');if(co)out.cor=CAP(co.split(' ').slice(0,2).join(' '));
-  const km=t.match(/\b(?:km|quilometragem|quil[oô]metros)\b[:\s]*([\d.]+)/i);if(km)out.km=km[1].replace(/\./g,'');
-  const nm=campo('cliente|nome');if(nm)out.nome=nm.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
-  const ds=campo('problema|defeito|queixa|servi[cç]o|reclama');if(ds)out.desc=CAP(ds);
+  const raw=String(text||'').replace(/\s+/g,' ').trim();if(!raw)return{};
+  const T=[...raw.matchAll(/\S+/g)].map(m=>{const w=m[0].replace(/^[,;:!?"'(]+|[,;:!?"')]+$/g,'').replace(/\.$/,'');return{w,n:norm(w).replace(/[^a-z0-9.,-]/g,''),c:/[,;.]$/.test(m[0])}}).filter(t=>t.n);
+  const N=T.length,used=new Array(N).fill(false),out={};
+  const isDig=i=>i>=0&&i<N&&/^\d[\d.]*$/.test(T[i].n);
+  const isW=i=>i>=0&&i<N&&(T[i].n in NW||T[i].n==='mil');
+  const dv=i=>+T[i].n.replace(/\./g,'');
+  const use=(a,b)=>{for(let i=a;i<=b;i++)used[i]=true};
+  // ---- placa
+  const plateAt=(i,strict)=>{let s='',j=i;
+    for(;j<N&&s.length<7;j++){const n=T[j].n.replace(/-/g,'');
+      if(/[.,]/.test(T[j].n))break;
+      if(n in NW&&NW[n]<10)s+=NW[n];
+      else if(/^[a-z0-9]{1,7}$/.test(n)&&!(strict&&V_KW.test(n)))s+=n.toUpperCase();
+      else if(!strict&&(n==='de'||n==='e'))continue;
+      else break}
+    if(s.length<7)return null;
+    const m=s.slice(0,7);return /^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(m)?{p:m,a:i,b:j-1}:null};
+  let pk=-1;T.forEach((t,i)=>{if(t.n==='placa')pk=i});
+  if(pk>=0){for(let i=pk+1;i<N&&i<=pk+9;i++){const r=plateAt(i,true);if(r){out.placa=r.p;use(pk,r.b);break}}}
+  if(!out.placa){for(let i=0;i<N;i++){if(used[i])continue;const t=T[i].n.replace(/-/g,'');
+    const single=/^[a-z]{3}\d[a-z0-9]\d{2}$/.test(t);
+    const spelled=/^([a-z]|\d|um|dois|tres|quatro|cinco|seis|sete|oito|nove|zero|[a-z]{3})$/.test(t)&&!V_MODELO.has(t)&&!V_COR.test(t)&&!/^(que|com|uma|nao|sem|mas|por|para|ele)$/.test(t);
+    if(single||spelled){const r=plateAt(i,true);if(r){out.placa=r.p;use(r.a,r.b)}}}}
+  // ---- km
+  const seqBack=i=>{let j=i-1,k=[],dig=false;while(j>=0&&!used[j]){if(isDig(j)){if(dig)break;if(k.length&&T[k[0]].n!=='mil')break;dig=true;k.unshift(j);j--;break}
+      if(isW(j)||T[j].n==='e'){k.unshift(j);j--}else break}
+    while(k.length&&T[k[0]].n==='e')k.shift();return k.length?k:null};
+  const seqAhead=i=>{let j=i+1,k=[];if(j<N&&!used[j]&&isDig(j)){k.push(j);j++;if(j<N&&T[j].n==='mil'){k.push(j)}}
+    else{while(j<N&&!used[j]&&(isW(j)||T[j].n==='e')){k.push(j);j++}while(k.length&&T[k[k.length-1]].n==='e')k.pop()}
+    return k.length?k:null};
+  const val=k=>numPalavras(k.map(i=>/^\d[\d.]*$/.test(T[i].n)?String(dv(i)):T[i].n));
+  let kmv=null;
+  for(let i=0;i<N;i++){if(!/^(km|kms|quilometragem|quilometro|quilometros|rodados|rodou)$/.test(T[i].n)||used[i])continue;
+    const a=seqAhead(i),b=seqBack(i);let pick=null;
+    if(/^(quilometragem|rodou)$/.test(T[i].n))pick=a||b;else pick=b&&!a?b:(a||b);
+    if(a&&b&&/^(km|kms|quilometro|quilometros)$/.test(T[i].n)){const bv=val(b);pick=bv&&bv>=1900&&bv<=2100&&val(a)?a:b}
+    if(pick){const v=val(pick);if(v>0&&v<3000000){kmv=v;use(Math.min(i,pick[0]),Math.max(i,pick[pick.length-1]))}}}
+  // ---- ano
+  let ay=null;
+  const yearAt=i=>{const t=T[i].n;if(/^(19[5-9]\d|20[0-3]\d)$/.test(t))return{v:+t,a:i,b:i};
+    if(t==='dois'||t==='mil'){let j=i,k=[];while(j<N&&k.length<7&&(isW(j)||T[j].n==='e')&&!used[j]){k.push(T[j].n);j++}
+      while(k.length&&k[k.length-1]==='e'){k.pop();j--}
+      for(let len=k.length;len>=2;len--){const v=numPalavras(k.slice(0,len));if(v>=1950&&v<=2035)return{v,a:i,b:i+len-1}}}
+    return null};
+  let ak=-1;T.forEach((t,i)=>{if(t.n==='ano'&&!used[i])ak=i});
+  if(ak>=0)for(let i=ak+1;i<N&&i<=ak+3;i++){if(used[i])continue;const y=yearAt(i);if(y){ay=y;break}}
+  if(!ay)for(let i=N-1;i>=0;i--){if(used[i])continue;const y=yearAt(i);if(y){ay=y;break}}
+  if(ay){out.ano=String(ay.v);use(ay.a,ay.b);if(ak>=0&&ak<ay.a)use(ak,ak)}
+  // km sem a palavra km: "98 mil", "120.000", "rodou 98000"
+  if(kmv==null){for(let i=N-1;i>=0;i--){if(used[i])continue;
+      if(T[i].n==='mil'){const k=seqBack(i);if(k){const kk=[...k,i];const v=val(kk);if(v>=1000&&v<3000000){kmv=v;use(kk[0],i);break}}}
+      else if(isDig(i)&&dv(i)>=1000&&!(dv(i)>=1950&&dv(i)<=2035&&T[i].n.length===4)&&!/^\d{3,}$/.test(T[i].n)==false&&dv(i)<3000000){kmv=dv(i);use(i,i);break}}}
+  if(kmv!=null)out.km=String(kmv);
+  // ---- cor
+  let ck=-1;T.forEach((t,i)=>{if(t.n==='cor')ck=i});
+  for(let i=N-1;i>=0;i--){if(used[i])continue;const n=T[i].n;if(!V_COR.test(n))continue;
+    if(n==='rosa'&&!(ck>=0&&ck<i&&i-ck<=2))continue;
+    if(i>0&&/^(da|de|do|dos|das)$/.test(T[i-1].n)&&/^[A-ZÀ-Ú]/.test(T[i].w)&&!(ck>=0))continue;
+    let w=[T[i].w.toLowerCase()];let b=i;if(i+1<N&&V_CORMOD.test(T[i+1].n)){w.push(T[i+1].w.toLowerCase());b=i+1}
+    out.cor=CAP(w.join(' '));use(i,b);if(ck>=0&&ck<i)use(ck,ck);break}
+  // ---- modelo
+  let mk=-1;T.forEach((t,i)=>{if(/^(modelo|carro|veiculo|automovel|marca)$/.test(t.n)&&!used[i])mk=i});
+  const fmt=a=>a.map(w=>V_ACR.test(norm(w))?w.toUpperCase():CAP(w.toLowerCase())).join(' ');
+  let mdl=null;
+  for(let i=N-1;i>=0;i--){if(used[i])continue;const n=T[i].n;
+    if(V_MODELO.has(n)||V_MARCA.test(n)){
+      let a=i;while(a>0&&!used[a-1]&&V_MARCA.test(T[a-1].n))a--;
+      let b=i;if(V_MARCA.test(T[b].n)&&b+1<N&&!used[b+1]&&(V_MODELO.has(T[b+1].n)))b++;
+      while(b+1<N&&!used[b+1]&&V_MTAIL.test(T[b+1].n)&&b-a<4)b++;
+      mdl={a,b};break}}
+  if(mdl){out.modelo=fmt(T.slice(mdl.a,mdl.b+1).map(t=>t.w));use(mdl.a,mdl.b);if(mk>=0&&mk<mdl.a&&mdl.a-mk<=2)use(mk,mk)}
+  else if(mk>=0){const w=[];let j=mk+1;while(j<N&&w.length<3&&!used[j]&&!V_KW.test(T[j].n)&&!V_DESCKW.test(T[j].n)&&!/^(do|da|de|dos|das|que|com|esta|ta)$/.test(T[j].n)||(w.length&&j<N&&!used[j]&&V_MTAIL.test(T[j].n)&&w.length<4)){w.push(T[j].w);j++}
+    if(w.length){out.modelo=fmt(w);use(mk,mk+w.length)}}
+  // ---- nome
+  const stopNome=i=>i>=N||used[i]||V_KW.test(T[i].n)||V_DESCKW.test(T[i].n)||V_SINT.test(T[i].n)||(V_COR.test(T[i].n)&&T[i].n!=='rosa')||V_MODELO.has(T[i].n)||V_MARCA.test(T[i].n)||/^(e|com|que|tem|esta|ta|placa|ano|um|uma|vai|veio|trouxe|quer|precisa)$/.test(T[i].n)||isDig(i)||isW(i);
+  let nm=null;
+  T.forEach((t,i)=>{if((/^(cliente|nome|proprietario|dono|senhor|sr|dona|sra|senhora|chama)$/.test(t.n)||(t.n==='seu'&&i+1<N&&/^[A-ZÀ-Ú]/.test(T[i+1].w)))&&!used[i]){
+    let j=i+1;if(j<N&&/^(e|eh|do|da)$/.test(T[j].n)&&t.n!=='nome'&&t.n!=='chama')j++;if(j<N&&T[j].n==='e')j++;
+    const w=[];while(j<N&&w.length<4&&(!stopNome(j)||(w.length&&/^(da|de|do|dos|das)$/.test(T[j].n)&&j+1<N&&!stopNome(j+1)))){w.push(T[j].w);j++;if(T[j-1].c)break}
+    if(w.length)nm={w,a:i,b:j-1}}});
+  if(!nm){for(let i=0;i<N-1;i++){if(/^(do|da)$/.test(T[i].n)&&!used[i]&&/^[A-ZÀ-Ú]/.test(T[i+1].w)&&!stopNome(i+1)){const w=[];let j=i+1;while(j<N&&w.length<3&&/^[A-ZÀ-Ú]/.test(T[j].w)&&!stopNome(j)){w.push(T[j].w);j++}if(w.length)nm={w,a:i,b:j-1}}}}
+  if(nm){out.nome=nomeProp(nm.w.join(' '));use(nm.a,nm.b)}
+  // ---- problema: do primeiro gatilho até o próximo dado reconhecido
+  const segs=[];
+  for(let i=0;i<N;i++){if(used[i])continue;const n=T[i].n;
+    if(V_DESCKW.test(n)||V_SINT.test(n)||(n==='esta'&&i+1<N&&T[i+1].n==='com')||(n==='ta'&&i+1<N&&T[i+1].n==='com')){
+      let a=i;if(V_DESCKW.test(n)||n==='esta'||n==='ta'){a=i+1;if(a<N&&/^(com|de|para)$/.test(T[a].n))a++;if(n==='ta'||n==='esta')a=Math.min(a,N)}
+      let j=a;while(j<N&&!used[j]&&!V_KW.test(T[j].n))j++;
+      const w=T.slice(a,j).map(t=>t.w).filter((x,k,arr)=>!(V_FILL.test(norm(x))));
+      if(w.length){segs.push(w.join(' '));use(i,j-1)}i=j}}
+  if(segs.length){const d=[...new Set(segs.map(s=>CAP(s.replace(/[,.;]+$/,''))))];out.desc=d.join('; ')}
   return out;
 }
+const CAMPOS_V=[['nome','Cliente'],['placa','Placa'],['modelo','Modelo'],['ano','Ano'],['km','Km'],['cor','Cor'],['desc','Problema']];
+function faltamV(o){return CAMPOS_V.filter(([k])=>!(o[k]&&String(o[k]).trim())).map(x=>x[1])}
 function snapshotNovo(){const f=ui.cadastro||(ui.cadastro={});const g=id=>$(id)?$(id).value:undefined;f.pre=Object.assign({},f.pre,Object.fromEntries(Object.entries({nome:g('#n-nome'),placa:g('#n-placa'),modelo:g('#n-modelo'),ano:g('#n-ano'),cor:g('#n-cor'),km:g('#n-km'),desc:g('#n-desc')}).filter(([k,v])=>v!==undefined)))}
 
 /* ---------- telas: comuns ---------- */
@@ -411,6 +521,7 @@ function render(){
   if(ui.sid)main=viewServico();else if(ui.vid)main=viewVeiculo();else if(ui.nav==='novo')main=viewNovo();else if(ui.nav==='clientes')main=viewClientes();else if(ui.nav==='admin')main=viewAdmin();else main=viewLista();
   root.innerHTML=topbar('<button class="btn ghost" data-act="logout">Sair</button>')+`<main class="wrap">${demoBanner()}${main}</main>
   <nav class="nav" aria-label="Principal"><button data-act="nav" data-v="servicos" ${!ui.sid&&ui.nav==='servicos'?'aria-current="page"':''}>Serviços</button><button data-act="nav" data-v="novo" ${!ui.sid&&ui.nav==='novo'?'aria-current="page"':''}>Novo</button><button data-act="nav" data-v="clientes" ${!ui.sid&&ui.nav==='clientes'?'aria-current="page"':''}>Clientes</button><button data-act="nav" data-v="admin" ${!ui.sid&&ui.nav==='admin'?'aria-current="page"':''}>Administrador</button></nav>
+  <button class="fab2" data-act="manual" aria-label="Adicionar manualmente" title="Adicionar manualmente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   <button class="fab" data-act="assist" aria-label="Falar com o app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg>Falar</button>`;
 }
 
@@ -730,7 +841,7 @@ document.addEventListener('click',async e=>{
   if(a==='copiar'){try{await navigator.clipboard.writeText(el.dataset.link);toast('Link copiado.')}catch(x){toast('Copie o link manualmente.')}return}
   if(a==='ver-cliente'){e.preventDefault();ui.fromAdmin=true;return loadClient(el.dataset.token)}
   if(a==='sair-cliente'){ui.fromAdmin=false;ui.view='admin';try{history.replaceState(null,'',location.pathname)}catch(x){}return render()}
-  if(!s&&!['assist','mic-ass','ass-back','ass-interp','voice-cancel'].includes(a))return;
+  if(!s&&!['assist','manual','mic-ass','ass-back','ass-interp','voice-cancel'].includes(a))return;
   if(a==='tab'){ui.tab=v;return render()}
   if(a==='status'){if(v==='entregue'){if(!s.entregueEm){ui.tab='env';render();toast('Informe quem retirou e confirme a entrega.');return}return}if(s.entregueEm){s.entregueEm='';s.retiradoPor=''}s.status=v;await save('Servicos',s);return render()}
   if(a==='peca-add'){(s.pecas=s.pecas||[]).push({nome:'',qtd:1,valor:''});await save('Servicos',s);return render()}
@@ -749,6 +860,11 @@ document.addEventListener('click',async e=>{
     if(!r.length)return toast('Nada para interpretar.');
     ui.voice=r;return showVoice();
   }
+  if(a==='manual'){
+    if(ui.sid&&s){ui.tab='orc';(s.pecas=s.pecas||[]).push({nome:'',qtd:1,valor:''});await save('Servicos',s);render();setTimeout(()=>{const ins=document.querySelectorAll('input[data-ch^="peca"]');const l=ins[ins.length-1];if(l){l.scrollIntoView({block:'center'});l.focus()}},80);return toast('Linha de peça adicionada. Preencha à mão.')}
+    ui.vid=null;ui.nav='novo';const f=ui.cadastro||(ui.cadastro={clienteId:'',veiculoId:'',novoCliente:false,novoVeiculo:false});
+    if(!f.clienteId||f.novoCliente){f.clienteId='';f.novoCliente=true}f.novoVeiculo=true;render();window.scrollTo(0,0);
+    setTimeout(()=>{const n=$('#n-nome');if(n)n.focus()},80);return toast('Preencha os campos à mão.');}
   if(a==='assist')return openAssist();
   if(a==='mic-ass')return toggleMic('ass');
   if(a==='ass-back'){$('#sheet')&&$('#sheet').remove();return openAssist()}
@@ -761,7 +877,7 @@ document.addEventListener('click',async e=>{
       if(o.nome){const ex=ui.db.clientes.find(x=>norm(x.nome)===norm(o.nome));if(ex){f.clienteId=ex.id;f.novoCliente=false;f.novoVeiculo=true}else{f.novoCliente=true;f.clienteId=''}}
       else if(!f.clienteId&&!f.novoCliente)f.novoCliente=true;
       else if(f.clienteId&&!f.novoCliente&&(o.placa||o.modelo))f.novoVeiculo=true;
-      ui.assText='';$('#sheet')&&$('#sheet').remove();render();return toast('Campos preenchidos. Confira e toque em Abrir serviço.')}
+      ui.assText='';$('#sheet')&&$('#sheet').remove();render();const fl=faltamV(Object.assign({},baseNovo(),o));return toast(fl.length?'Preenchido. Ainda falta: '+fl.join(', ')+'. Toque em Falar para completar.':'Campos preenchidos. Confira e toque em Abrir serviço.')}
     const L=interpretarGeral(ui.assText);if(!L.length)return toast('Não entendi. Tente de novo.');
     ui.assPrev=L;return showAssPrev(c,L);
   }
@@ -800,13 +916,24 @@ function toggleMic(alvo){
   if(!SR){st.textContent='O ditado funciona no Chrome do celular, no site publicado. Aqui, digite.';return}
   if(rec){rec.stop();return}
   try{
-    rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=false;
-    rec.onresult=ev=>{let t='';for(let i=ev.resultIndex;i<ev.results.length;i++)if(ev.results[i].isFinal)t+=ev.results[i][0].transcript+' ';const el=$(ta);if(el){el.value=(el.value+' '+t).trim();ui[key]=el.value}};
-    rec.onend=()=>{rec=null;const bt=$(bid);if(bt)bt.textContent='Falar';const s2=$(sid);if(s2)s2.textContent=''};
-    rec.onerror=()=>{const s2=$(sid);if(s2)s2.textContent='Não consegui ouvir. Verifique a permissão do microfone.'};
+    const el0=$(ta);const base=el0?el0.value.trim():'';
+    rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+    rec.onresult=ev=>{let fin='',tmp='';for(let i=0;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else tmp+=r[0].transcript+' '}
+      const el=$(ta);if(el){el.value=(base+' '+fin).trim();ui[key]=el.value;if(alvo==='ass')chkNovo()}
+      const s2=$(sid);if(s2)s2.textContent=tmp.trim()?'Ouvindo: '+tmp.trim():'Ouvindo...'};
+    rec.onend=()=>{rec=null;const bt=$(bid);if(bt)bt.textContent='Falar';const s2=$(sid);if(s2&&/Ouvindo/.test(s2.textContent))s2.textContent=''};
+    rec.onerror=e=>{const s2=$(sid);if(!s2)return;const er=e&&e.error;s2.textContent=er==='not-allowed'||er==='service-not-allowed'?'Microfone bloqueado. Toque no cadeado ao lado do endereço e permita o microfone.':er==='no-speech'?'Não ouvi nada. Fale mais perto do microfone.':er==='network'?'Sem internet para o reconhecimento de voz.':'Não consegui ouvir. Tente de novo.'};
     rec.start();$(bid).textContent='Parar';st.textContent='Ouvindo...';
   }catch(x){rec=null;st.textContent='Não foi possível iniciar o microfone.'}
 }
+function baseNovo(){const f=ui.cadastro||{},pre=f.pre||{},g=id=>{const x=$(id);return x?x.value.trim():undefined};const o={};
+  [['nome','#n-nome'],['placa','#n-placa'],['modelo','#n-modelo'],['ano','#n-ano'],['cor','#n-cor'],['km','#n-km'],['desc','#n-desc']].forEach(([k,id])=>{const v=g(id);o[k]=v!==undefined?v:(pre[k]||'')});
+  if(f.clienteId&&!f.novoCliente){const c=ui.db.clientes.find(x=>x.id===f.clienteId);if(c)o.nome=c.nome}
+  if(f.veiculoId&&!f.novoVeiculo){const v=ui.db.veiculos.find(x=>x.id===f.veiculoId);if(v){o.placa=v.placa;o.modelo=v.modelo;o.ano=v.ano||o.ano;o.cor=v.cor||o.cor}}
+  return o}
+function chkNovo(){const el=$('#achk');if(!el)return;const t=$('#atxt');const p=interpretarVeiculo(t?t.value:'');const m=Object.assign({},baseNovo(),p);
+  const falta=faltamV(m);
+  el.innerHTML=CAMPOS_V.map(([k,l])=>{const v=m[k]&&String(m[k]).trim();return `<div><span class="k">${l}</span>${v?`<span class="ok">✓ ${esc(String(v).slice(0,60))}</span>`:'<span class="no">falta</span>'}</div>`}).join('')+`<p class="small mute" style="margin:6px 0 0">${falta.length?'Pode continuar falando. O que faltar (<b>'+esc(falta.join(', '))+'</b>) eu completo em qualquer parte da frase.':'Tudo preenchido. Toque em Preencher cadastro.'}</p>`}
 function assistCtx(){
   if(ui.sid){const s=getS(ui.sid),v=getV(s.veiculoId);return{tipo:'servico',titulo:'Serviço '+v.placa+' · '+v.modelo,ex:['"Eu quero alterar o orçamento: amortecedor dianteiro kit completo, rolamento de roda traseiro com ABS. Acrescentar mais 450 reais de mão de obra."','"Pastilhas de freio crítico desgaste avançado, fluido de freio atenção."','"Garantia 90 dias. Status pronto para retirada. Cliente autorizou."']}}
   if(ui.nav==='novo')return{tipo:'novo',titulo:'Novo serviço',ex:['"Cliente João Silva, placa ABC1D23, modelo Gol 1.0, ano 2015, cor prata, km 98000, problema barulho na suspensão dianteira."']};
@@ -820,8 +947,9 @@ function openAssist(){
   <h3 style="margin-bottom:4px">${esc(c.titulo)}</h3><p class="small mute" style="margin:0 0 6px">Fale o que quer alterar. Eu separo por orçamento, inspeção, status e observações, e mostro antes de aplicar.</p>
   ${c.ex.map(e=>`<div class="ex">${esc(e)}</div>`).join('')}
   <textarea id="atxt" placeholder="Fale ou digite aqui" aria-label="Texto falado">${esc(ui.assText||'')}</textarea>
-  <div class="row" style="margin-top:10px"><button class="btn sec" data-act="mic-ass" id="amic">Falar</button><button class="btn" data-act="ass-interp">Interpretar</button><button class="btn ghost" data-act="voice-cancel">Fechar</button></div><p class="small mute" id="astat" style="margin:8px 0 0"></p></div></div>`);
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR)setTimeout(()=>toggleMic('ass'),250);
+  ${c.tipo==='novo'?'<div class="chk" id="achk" aria-live="polite"></div>':''}
+  <div class="row" style="margin-top:10px"><button class="btn sec" data-act="mic-ass" id="amic">Falar</button><button class="btn" data-act="ass-interp">${c.tipo==='novo'?'Preencher cadastro':'Interpretar'}</button><button class="btn ghost" data-act="voice-cancel">Fechar</button></div><p class="small mute" id="astat" style="margin:8px 0 0"></p></div></div>`);
+  chkNovo();const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR)setTimeout(()=>toggleMic('ass'),250);
 }
 function showAssPrev(c,L){
   const b=$('#sbody');if(!b)return;
@@ -873,6 +1001,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='busca-c'){ui.qc=e.target.value;const l=$('#lista-c');if(l)l.innerHTML=clientesHtml()}
   if(e.target.id==='busca'){ui.q=e.target.value;const l=$('#lista');if(l)l.innerHTML=listaHtml()}
   if(e.target.id==='vtxt')ui.voiceText=e.target.value;
+  if(e.target.id==='atxt'){ui.assText=e.target.value;chkNovo()}
   if(e.target.id==='otxt')ui.orcText=e.target.value;
   if(e.target.id==='atxt')ui.assText=e.target.value;
 });
