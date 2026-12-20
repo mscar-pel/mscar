@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MS Car acompanhamento</title>
+<meta name="claude:search" content="Aplicativo da oficina MS Car para acompanhar serviços e histórico de veículos. A oficina cadastra clientes, carros, orçamentos, fotos e uma inspeção de 134 componentes; o cliente abre um link e só visualiza o status. Visual em azul e laranja, demonstração com dados de exemplo.">
+<meta name="theme-color" content="#0A1670">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: barra superior azul com o logo, conteúdo em coluna única (celular primeiro), abas inferiores no painel da oficina. */
+:root{--blue:#1535A8;--navy:#0A1670;--orange:#F26A21;--bg:#F1F4FA;--card:#FFFFFF;--ink:#0F1B3D;--mute:#5B6785;--line:#DCE2EF;--ok:#1F8A4C;--warn:#B77A06;--bad:#C62828;--okbg:#E3F4EA;--warnbg:#FFF1D0;--badbg:#FBE4E4;--infobg:#E4EAFB;
+--font-d:'Barlow Semi Condensed','Arial Narrow',Arial,sans-serif;--font-b:'Barlow',Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0B1226;--card:#141D38;--ink:#E8EDFA;--mute:#9AA6C6;--line:#26325A;--ok:#4CC37E;--warn:#F0B33C;--bad:#FF7B7B;--okbg:#12301F;--warnbg:#3A2D0B;--badbg:#3C1818;--infobg:#17244F}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0B1226;--card:#141D38;--ink:#E8EDFA;--mute:#9AA6C6;--line:#26325A;--ok:#4CC37E;--warn:#F0B33C;--bad:#FF7B7B;--okbg:#12301F;--warnbg:#3A2D0B;--badbg:#3C1818;--infobg:#17244F}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:16px;line-height:1.45}
+h1,h2,h3{font-family:var(--font-d);margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.top{background:linear-gradient(90deg,var(--blue),var(--navy));color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+.top svg{height:34px;width:auto;border-radius:4px}
+.top .sp{flex:1}
+.top small{opacity:.8;font-size:13px}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--orange);color:#fff;font-family:var(--font-d);font-size:17px;letter-spacing:.2px}
+.btn.sec{background:var(--infobg);color:var(--blue)}
+:root[data-theme="dark"] .btn.sec{color:#9DB4FF}
+.btn.ghost{background:transparent;color:inherit;border:1px solid var(--line)}
+.top .btn.ghost{border-color:rgba(255,255,255,.4);color:#fff;padding:6px 12px;font-size:15px}
+.btn.danger{background:var(--badbg);color:var(--bad)}
+.btn.sm{padding:6px 12px;font-size:15px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.wrap{max-width:860px;margin:0 auto;padding:16px 16px 96px}
+.banner{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h3{font-size:20px;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1;min-width:0}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px;font-weight:500}
+input[type=text],input[type=tel],input[type=email],input[type=number],input[type=password],input[type=date],select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:44px}
+textarea{min-height:84px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.grid2{grid-template-columns:1fr}}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.s-recebido{background:var(--infobg);color:var(--blue)}.s-aprovacao{background:var(--warnbg);color:var(--warn)}.s-execucao{background:#FFE6D6;color:#B8470F}.s-pronto{background:var(--okbg);color:var(--ok)}.s-entregue{background:var(--ok);color:#fff}
+:root[data-theme="dark"] .s-recebido{color:#9DB4FF}
+.plate{font-family:var(--font-d);font-weight:700;font-size:22px;letter-spacing:1px;background:#fff;color:#111;border:2px solid #111;border-radius:6px;padding:0 8px;display:inline-block}
+.item-card{cursor:pointer;display:block;width:100%;text-align:left}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 14px;padding-bottom:2px}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap;font-weight:600}
+.tab[aria-selected=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.steps{display:flex;gap:6px;margin:10px 0}
+.step{flex:1;text-align:center;font-size:12px;padding:8px 4px;border-radius:8px;background:var(--bg);border:1px solid var(--line);color:var(--mute);cursor:default}
+.step.done{background:var(--okbg);color:var(--ok);border-color:transparent}
+.step.now{background:var(--orange);color:#fff;border-color:transparent;font-weight:700}
+.steps.edit .step{cursor:pointer}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:15px;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.total{font-family:var(--font-d);font-size:26px;font-weight:700}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;min-width:0;background:none;border:0;padding:12px 2px;font-family:var(--font-d);font-weight:600;font-size:13.5px;letter-spacing:-.2px;color:var(--mute);cursor:pointer}
+.nav button[aria-current=page]{color:var(--orange);box-shadow:inset 0 3px 0 var(--orange)}
+.sis{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--card);overflow:hidden}
+.sis>button{width:100%;background:none;border:0;padding:14px;display:flex;gap:10px;align-items:center;cursor:pointer;text-align:left}
+.sis h3{font-size:20px;flex:1}
+.bar{height:6px;background:var(--bg);border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ok)}
+.comp{padding:12px 14px;border-top:1px solid var(--line)}
+.comp .nm{font-weight:600}
+.cond{display:flex;gap:6px;margin-top:8px}
+.cond button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 2px;cursor:pointer;font-weight:600;font-size:14px}
+.cond button.on.conf{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.cond button.on.aten{background:var(--warnbg);color:var(--warn);border-color:var(--warn)}
+.cond button.on.crit{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
+.chip{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line);color:var(--mute)}
+.chip.alta{background:var(--badbg);color:var(--bad);border-color:transparent}
+.voice{background:var(--infobg);border-radius:12px;padding:12px;margin-bottom:12px}
+.voice textarea{background:var(--card)}
+.sheet{position:fixed;inset:0;background:rgba(5,10,30,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--card);width:100%;max-width:640px;max-height:85%;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.photos figure{margin:0;background:var(--bg);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.photos figcaption{padding:6px 8px;font-size:13px}
+.toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:60;font-size:14px;max-width:90%}
+.hero{background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;border-radius:16px;padding:18px;margin-bottom:12px}
+.hero h2{font-size:28px}
+.sum{display:flex;gap:8px;margin:8px 0}.sum div{flex:1;text-align:center;border-radius:10px;padding:10px 4px;font-family:var(--font-d);font-size:26px;font-weight:700}.sum small{display:block;font-family:var(--font-b);font-size:12px;font-weight:500}
+.hist{border-top:1px solid var(--line);padding:10px 0}
+.fab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:30;border:0;border-radius:999px;background:var(--orange);color:#fff;box-shadow:0 6px 18px rgba(10,22,112,.35);padding:14px 20px 14px 16px;display:flex;gap:8px;align-items:center;cursor:pointer;font-family:var(--font-d);font-weight:700;font-size:19px}
+.fab svg{width:24px;height:24px;fill:currentColor}
+.tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:3px solid var(--line)}
+.tl li{position:relative;margin:0 0 14px;padding-left:16px}
+.tl li::before{content:"";position:absolute;left:-27px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--blue);border:3px solid var(--bg)}
+.tl li.open::before{background:var(--orange)}
+.tl-head{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;display:block}
+.tl-detail{display:none;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:12px;margin-top:-6px}
+.tl-detail.open{display:block}
+.printonly{display:none}
+@media print{.top,.nav,.fab,.noprint,.toast{display:none!important}body{background:#fff;color:#000}.card,.tl-head,.tl-detail{border-color:#bbb;box-shadow:none}.tl-detail{display:block!important}.printonly{display:block}.wrap{padding:0;max-width:none}.pill{border:1px solid #999}}
+.kpis3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.kpis3 .kpi b{font-size:22px}
+details.card>summary{cursor:pointer;font-family:var(--font-d);font-size:20px;font-weight:700;list-style:none}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"+";float:right;color:var(--mute)}
+details.card[open]>summary::after{content:"–"}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi b{display:block;font-family:var(--font-d);font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mute)}
+.rk{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:8px 0;font-size:15px}
+.rk .bar{grid-column:1/3;margin-top:2px}.rk .bar i{background:var(--blue)}
+.ex{background:var(--bg);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const CONFIG={
+  API_URL:"https://script.google.com/macros/s/AKfycbwQ1CKX3KeqPi-zGAnlF8gDYoww7rdnzaWU9IdaswzzVjkeJ0rjIaXKWPL7ozd22euHwQ/exec",            // endereço do Apps Script (vazio = modo demonstração)
+  SITE_URL:"",           // endereço do site publicado, ex.: https://seuusuario.github.io/mscar/
+  FONE_OFICINA:"",       // telefone da oficina com DDD, só números
+  EMAIL_OFICINA:""
+};
+const LOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1412 260" role="img" aria-label="MS Car"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E4101A"/><stop offset="0.08" stop-color="#F20E12"/><stop offset="0.28" stop-color="#9F0921"/><stop offset="0.35" stop-color="#7C0A45"/><stop offset="0.42" stop-color="#63045F"/><stop offset="0.5" stop-color="#400072"/><stop offset="0.57" stop-color="#220089"/><stop offset="0.64" stop-color="#0700A0"/><stop offset="0.72" stop-color="#0002AB"/><stop offset="0.86" stop-color="#0212AD"/><stop offset="1" stop-color="#0511B1"/></linearGradient></defs><rect width="1412" height="260" fill="url(#lg)"/><rect x="0" y="0" width="1412" height="260" fill="none" stroke="#14071E" stroke-width="10"/><rect x="43" y="39" width="602" height="190" fill="#FFFFFF"/><path fill="#F2701D" fill-rule="evenodd" d="M79.0 71.3 L77.7 79.3 L78.0 181.0 L79.3 188.3 L83.3 192.3 L94.0 193.7 L120.0 193.7 L126.3 192.3 L128.7 190.3 L130.0 187.0 L130.7 181.3 L130.3 124.7 L132.0 113.0 L134.3 109.3 L136.7 109.0 L138.7 110.0 L144.7 116.0 L157.0 132.7 L162.7 138.3 L167.0 145.0 L186.7 169.7 L195.3 182.0 L203.3 190.3 L206.3 192.3 L210.0 193.3 L231.3 193.7 L237.7 192.0 L242.0 188.0 L251.7 175.0 L257.7 168.3 L264.0 158.7 L273.0 149.0 L279.7 139.7 L285.3 133.7 L292.7 124.0 L304.3 110.7 L307.3 108.0 L309.7 107.0 L312.3 107.3 L314.0 109.0 L315.7 116.0 L316.0 185.0 L317.7 190.3 L320.0 192.3 L325.3 193.7 L342.3 194.3 L357.0 193.0 L360.7 191.7 L362.7 189.3 L364.3 180.3 L364.0 126.3 L363.0 113.7 L363.3 84.3 L362.3 72.7 L361.7 71.0 L358.3 68.3 L354.0 67.3 L301.7 67.3 L291.7 68.3 L285.7 70.7 L279.7 75.7 L273.7 83.7 L268.3 89.3 L263.7 96.0 L239.0 126.0 L232.3 135.3 L227.7 140.0 L224.0 142.0 L221.7 142.0 L218.7 140.7 L214.0 136.3 L208.7 128.0 L198.3 118.3 L191.3 107.7 L180.0 94.7 L164.7 74.0 L160.7 70.3 L157.0 68.3 L154.3 67.7 L124.0 67.0 L103.7 67.7 L85.7 67.0 L81.7 68.3ZM404.7 84.7 L402.7 92.3 L402.7 107.3 L404.0 122.0 L406.0 126.7 L409.7 130.7 L414.3 134.0 L419.3 136.3 L429.0 139.3 L442.0 141.0 L466.0 140.3 L537.3 140.3 L548.7 141.0 L559.3 143.7 L566.0 146.3 L569.3 149.7 L570.7 153.7 L569.7 158.3 L566.0 162.3 L558.0 165.3 L550.3 166.0 L506.7 166.0 L499.0 165.3 L476.3 165.3 L463.3 164.3 L458.7 162.0 L455.7 158.3 L454.0 154.7 L451.3 152.3 L449.0 151.7 L420.0 151.3 L408.0 152.7 L405.7 154.7 L404.3 158.7 L404.3 168.7 L406.0 176.3 L410.0 182.3 L415.0 186.0 L423.7 190.7 L431.0 192.7 L452.3 193.0 L456.7 193.7 L558.0 193.3 L573.0 194.0 L583.7 192.7 L598.0 188.3 L612.7 182.3 L617.3 177.3 L619.3 171.7 L620.7 161.3 L621.0 144.0 L619.7 137.7 L617.7 134.0 L614.0 130.0 L596.3 120.0 L587.7 118.0 L574.3 117.0 L556.7 117.3 L548.0 116.3 L470.0 116.3 L466.0 115.7 L459.0 112.7 L455.3 109.0 L454.0 105.0 L454.7 99.0 L458.7 93.3 L463.3 90.7 L473.3 88.3 L547.7 89.0 L555.3 90.7 L560.3 93.0 L570.3 102.3 L575.3 104.3 L581.0 105.0 L605.7 105.0 L610.0 104.0 L612.7 102.0 L614.0 98.7 L614.0 90.3 L612.7 83.7 L608.7 78.0 L598.3 71.3 L588.7 68.0 L580.0 66.0 L561.0 64.0 L446.7 63.7 L432.3 65.7 L423.3 68.7 L411.0 76.0 L407.7 79.3Z"/><rect x="62" y="207" width="571" height="9" fill="#F2701D"/><path fill="#FFFFFF" fill-rule="evenodd" d="M952.0 204.3 L952.3 207.0 L955.3 208.7 L996.0 208.3 L998.7 207.3 L1001.3 205.0 L1011.3 188.7 L1015.3 185.0 L1019.0 184.0 L1109.3 184.3 L1112.3 185.7 L1115.7 189.0 L1125.3 204.0 L1128.7 207.3 L1132.3 208.7 L1171.3 208.7 L1174.0 208.0 L1176.0 206.3 L1176.3 202.7 L1168.0 185.7 L1163.0 178.0 L1145.0 143.7 L1139.3 134.7 L1098.3 59.7 L1095.0 56.7 L1090.3 55.3 L1037.3 55.3 L1033.3 56.7 L1031.0 59.0 L1021.7 74.7 L1016.3 86.0 L998.7 116.7 L992.3 130.0 L963.0 182.7ZM1061.3 90.7 L1066.7 90.7 L1071.3 95.7 L1093.7 139.7 L1094.3 144.0 L1092.0 147.0 L1089.0 148.0 L1040.3 148.3 L1037.0 147.3 L1035.0 145.3 L1034.3 141.7 L1035.3 138.0 L1044.3 121.7 L1057.3 95.0ZM1199.7 57.3 L1198.7 61.3 L1199.3 88.7 L1199.0 194.0 L1199.3 204.0 L1201.3 207.7 L1204.0 208.7 L1241.0 208.7 L1243.3 208.0 L1245.0 206.3 L1245.7 204.0 L1246.0 174.7 L1247.3 171.7 L1249.0 170.0 L1253.7 168.3 L1327.3 168.7 L1330.7 169.3 L1336.7 172.7 L1339.7 176.3 L1341.0 179.3 L1343.0 187.0 L1342.7 203.3 L1343.7 206.3 L1345.0 207.7 L1348.0 208.7 L1382.7 208.7 L1385.7 207.3 L1387.0 204.3 L1387.3 199.3 L1387.0 167.3 L1384.0 160.3 L1379.3 154.0 L1375.3 151.7 L1368.7 150.0 L1366.0 147.3 L1366.3 145.3 L1368.0 143.7 L1376.7 140.3 L1381.7 136.0 L1386.7 128.3 L1388.0 123.0 L1386.7 84.3 L1383.3 73.0 L1381.3 69.3 L1377.0 64.7 L1372.7 62.0 L1359.3 58.0 L1341.7 54.7 L1204.3 54.7 L1201.3 55.7ZM1244.7 93.0 L1247.0 90.3 L1250.7 89.0 L1323.0 88.7 L1331.3 89.7 L1337.7 93.0 L1340.3 95.7 L1342.3 99.7 L1343.0 107.3 L1342.0 123.0 L1340.3 126.7 L1337.3 130.0 L1334.0 132.0 L1328.7 133.0 L1248.7 132.3 L1245.0 129.7 L1243.7 126.0 L1243.7 97.0ZM743.7 70.7 L739.7 78.7 L738.3 85.0 L737.7 93.7 L737.7 152.3 L739.3 176.7 L740.7 183.0 L744.0 188.7 L750.0 195.3 L757.3 200.7 L771.0 207.3 L776.7 208.7 L900.7 208.7 L912.7 206.0 L921.3 203.0 L926.3 199.3 L934.7 190.0 L938.3 181.7 L939.0 169.3 L939.0 153.3 L938.0 150.7 L935.0 148.7 L906.3 148.3 L896.7 149.3 L894.3 152.3 L891.7 160.3 L884.3 169.3 L878.3 173.3 L870.3 175.3 L811.0 175.3 L803.0 174.3 L795.3 171.3 L792.0 168.3 L788.0 161.7 L786.3 154.7 L786.3 104.3 L788.3 98.3 L793.3 93.0 L799.3 90.3 L807.0 89.0 L873.0 89.0 L879.7 90.7 L884.3 93.0 L888.0 97.0 L890.7 105.0 L893.7 108.0 L896.0 108.7 L931.3 108.7 L935.0 107.0 L936.7 103.0 L936.7 87.3 L936.0 83.3 L933.7 76.0 L927.7 67.0 L921.3 61.3 L915.0 58.3 L895.7 52.3 L774.0 52.3 L766.7 53.7 L755.3 58.3 L747.7 65.0Z"/></svg>';
+const SIS=['Direção','Suspensão','Frenagem','Motor','Transmissão','Estrutural'];
+const RAW=[[0,"Acionamento e Transmissão","Volante","Desgaste excessivo ou folga",3,6,2,"Baixa (Inspeção visual e tátil)"],[0,"Acionamento e Transmissão","Coluna de direção","Folga axial/radial ou empenamento",9,6,8,"Alta (Teste manual de folga e inspeção visual)"],[0,"Acionamento e Transmissão","Trava fixadora","Desgaste ou posicionamento incorreto",9,6,8,"Alta (Teste manual de folga e inspeção visual)"],[0,"Caixa de Direção","Cremalheira e pinhão","Desgaste nos dentes; folga na bucha guia",9,6,6,"Alta (Inspeção no elevador com alavanca)"],[0,"Caixa de Direção","Coifas","Rasgo, ressecamento ou abraçadeira solta",6,7,7,"Média (Inspeção visual obrigatória no elevador)"],[0,"Caixa de Direção","Barras Axiais","Folga na articulação esférica interna",8,7,7,"Alta (Teste manual de folga nas rodas no elevador)"],[0,"Caixa de Direção","Terminais de direção","Folga no pino esférico ou coifa rompida",8,7,6,"Alta (Teste manual de folga nas rodas no elevador)"],[0,"Assistência (Hidráulica/Elétrica)","Bomba hidráulica","Queda de pressão, vazamento ou ruído (chiado)",9,7,7,"Alta (Inspeção auditiva, visual e teste de esforço)"],[0,"Assistência (Hidráulica/Elétrica)","Reservatório","Trincas, vazamento na base ou filtro interno obstruído",3,7,3,"Baixa (Inspeção visual de estanqueidade)"],[0,"Assistência (Hidráulica/Elétrica)","Fluido hidráulico","Oxidação, contaminação por limalha, validade expirada",8,7,8,"Alta (Análise visual de cor/odor com amostra em papel)"],[0,"Assistência (Hidráulica/Elétrica)","Mangueiras flexíveis e tubulações rígidas","Ressecamento, vazamento nas prensagens e conexões, corrosão avançada ou amassamento",8,7,6,"Alta (Verificação direta na vareta/reservatório)"],[0,"Assistência (Hidráulica/Elétrica)","Motor elétrico EPS","Falha no atuador elétrico ou superaquecimento",9,5,9,"Alta (Varredura via scanneamento na ECU da direção)"],[0,"Assistência (Hidráulica/Elétrica)","Sensor de ângulo","Descalibração ou falha de leitura",9,5,9,"Alta (Leitura de parâmetros em tempo real via scanneamento)"],[1,"Amortecimento","Amortecedores","Vazamento de fluido hidráulico, perda de carga/ação ou empenamento de haste",8,8,8,"Alta (Inspeção visual no elevador)"],[1,"Amortecimento","Molas helicoidais","Trinca, fratura de elo, fadiga com perda de altura ou assentamento incorreto",7,2,5,"Médio (Inspeção visual no elevador e medição da altura)"],[1,"Amortecimento","Coxins","Ressecamento, fissura/rasgo na borracha, folga ou travamento do rolamento superior",7,8,5,"Médio (Verificação de folga com o veículo no solo e elevador)"],[1,"Amortecimento","Batentes","Esmagamento, fragmentação, ressecamento",7,8,5,"Médio (Visual)"],[1,"Amortecimento","Coifas","Rasgo, fissura, ressecamento ou deslocamento da fixação",7,8,5,"Médio (Visual)"],[1,"Articulação e Guia","Montante de roda","Empeno, trinca, corrosão severa ou desgaste no alojamento do rolamento/pivô",7,2,8,"Média (Teste manual de folga e inspeção visual no elevador)"],[1,"Articulação e Guia","Bandejas (braços oscilantes) e buchas fixadoras","Empeno/trinca na bandeja; ressecamento, rasgo, folga ou extrusão das buchas de fixação",8,6,8,"Alta (Inspeção visual no elevador e teste manual de folga com alavanca)"],[1,"Articulação e Guia","Pivôs","Folga axial ou radial na junta esférica; coifa rasgada",8,8,8,"Alta (Teste manual de folga nas rodas e inspeção visual das coifas no elevador)"],[1,"Articulação e Guia","Quadro auxiliar (agregado)","Trincas, deformação, corrosão avançada ou folga/oxidação nos coxins/parafusos de fixação",8,2,8,"Alta (Inspeção visual no elevador, com atenção a trincas, deformações e fixações)"],[1,"Estabilização e Rolagem","Barra estabilizadora","Empeno, trinca, fratura ou corrosão severa",6,1,7,"Média (Inspeção visual no elevador e verificação de folga nas fixações)"],[1,"Estabilização e Rolagem","Buchas da barra estabilizadora","Ressecamento, rasgo, folga ou desprendimento",5,8,7,"Média (Verificação de folga com alavanca e inspeção visual no elevador)"],[1,"Estabilização e Rolagem","Bieletas","Folga ou rompimento da junta esférica; coifa rasgada",6,8,7,"Média (Teste manual de folga no elevador)"],[1,"Estabilização e Rolagem","Rolamentos de roda com ou sem ABS","Folga, zumbido ou travamento; falha do anel/sensor magnético",8,6,7,"Alta (Teste manual de folga com a roda suspensa, escuta ao girar a roda e teste em movimento)"],[1,"Estabilização e Rolagem","Rodas","Empeno, trinca, corrosão ou reparo por solda; fixação irregular",7,5,3,"Média (Inspeção visual e verificação de empeno com a roda girando)"],[2,"Acionadores","Pedal de freio","Curso excessivo, pedal esponjoso, baixo ou duro; folga no eixo do pedal",9,5,4,"Alta (Teste de pedal com motor ligado e desligado; avaliação de curso e firmeza)"],[2,"Acionadores","Alavanca do freio de estacionamento (ou botão Park)","Curso excessivo, cabo esticado ou travado; botão eletrônico sem resposta",7,6,5,"Média (Teste de retenção em rampa e verificação do curso da alavanca)"],[2,"Conjunto Hidráulico","Servofreio (hidrovácuo)","Perda de vácuo/assistência; vazamento de ar na membrana; válvula de retenção defeituosa",9,3,6,"Alta (Teste de pedal com motor desligado e ligado; escuta de entrada de ar)"],[2,"Conjunto Hidráulico","Cilindro mestre","Vazamento interno ou externo; desgaste das vedações",10,3,8,"Alta (Teste de pedal sob pressão contínua e inspeção de vazamentos na base do servofreio)"],[2,"Conjunto Hidráulico","Reservatório","Trincas, vazamento, nível abaixo do mínimo ou sensor de nível defeituoso",8,4,3,"Alta (Inspeção visual de nível, estanqueidade e cor do fluido)"],[2,"Conjunto Hidráulico","Fluido de freio","Contaminação por umidade (higroscopia), escurecimento, validade expirada",9,8,7,"Alta (Análise visual de cor e, quando disponível, teste de umidade/ponto de ebulição)"],[2,"Conjunto Hidráulico","Mangueiras flexíveis","Ressecamento, trincas, estufamento ou vazamento nas conexões",9,5,6,"Alta (Inspeção visual no elevador com a roda esterçada e verificação de vazamentos)"],[2,"Conjunto Hidráulico","Tubulações rígidas","Corrosão, amassamento ou vazamento nas conexões",9,4,7,"Alta (Inspeção visual no elevador ao longo de todo o trajeto, com atenção à oxidação)"],[2,"Conjunto de Atrito","Discos de freio","Desgaste abaixo da espessura mínima, empenamento, trincas, sulcos profundos ou oxidação excessiva",9,6,6,"Alta (Medição da espessura com paquímetro/micrômetro e inspeção visual das faces)"],[2,"Conjunto de Atrito","Pastilhas","Material de atrito no limite mínimo ou desgaste irregular; vitrificação; contaminação por óleo",9,8,5,"Alta (Medição da espessura remanescente do material de atrito e verificação de desgaste uniforme)"],[2,"Conjunto de Atrito","Tambores de roda","Ovalização, riscos profundos, desgaste acima do limite ou trincas",8,4,6,"Alta (Medição do diâmetro interno e inspeção visual com o tambor removido)"],[2,"Conjunto de Atrito","Lonas (sapatas)","Desgaste no limite, vitrificação ou contaminação por fluido/graxa; molas de retorno fracas",8,5,6,"Alta (Medição da espessura do material de atrito e inspeção visual com o tambor removido)"],[2,"Conjunto de Atrito","Cilindros de roda","Vazamento de fluido, pistão travado ou vedação ressecada",8,4,6,"Alta (Inspeção visual de vazamento sob a coifa com o tambor removido)"],[2,"Conjunto de Atrito","Cavalete de pinça","Desgaste ou corrosão nas guias; pinos de deslizamento travados; trincas",7,5,7,"Média (Inspeção visual das guias e teste de deslizamento dos pinos com a roda removida)"],[2,"Conjunto de Atrito","Pinça","Êmbolo travado, vazamento de fluido ou coifa do êmbolo rompida",8,5,6,"Alta (Inspeção visual de vazamento, verificação de retorno do êmbolo e de aquecimento desigual após o teste)"],[2,"Controle Eletrônico","Módulo ABS","Falha de comunicação ou do módulo/bloco hidráulico; luz de ABS acesa; códigos de falha armazenados",8,4,8,"Alta (Varredura via scanner OBD-II e observação das luzes do painel)"],[2,"Controle Eletrônico","Sensores de roda","Leitura intermitente ou ausente; anel fônico danificado; fiação rompida",7,6,7,"Média (Varredura com scanner e leitura de parâmetros em tempo real)"],[3,"Conjunto Motriz e Vedação","Bloco","Trinca, empeno, desgaste excessivo dos cilindros ou passagem de óleo/água",10,2,9,"Alta (Teste de compressão/estanqueidade dos cilindros, análise de fluidos e inspeção de vazamentos)"],[3,"Conjunto Motriz e Vedação","Tampa de cilindro (cabeçote)","Empeno, trinca ou desgaste das sedes de válvula",10,3,8,"Alta (Teste de compressão e verificação de contaminação cruzada de fluidos)"],[3,"Conjunto Motriz e Vedação","Junta da tampa de cilindro","Queima ou falha de vedação",10,4,7,"Alta (Teste de compressão, verificação de gases no reservatório de expansão e inspeção do óleo)"],[3,"Conjunto Motriz e Vedação","Tampa de válvulas","Trincas, empeno ou vazamento de óleo",5,5,3,"Média (Inspeção visual de vazamentos)"],[3,"Conjunto Motriz e Vedação","Junta da tampa de válvulas","Ressecamento e vazamento de óleo",5,8,3,"Média (Inspeção visual de vazamento e de óleo nos poços das velas)"],[3,"Conjunto Motriz e Vedação","Cárter","Amassamento, trinca, corrosão ou vazamento; bujão danificado",9,3,4,"Alta (Inspeção visual no elevador, com atenção a deformações e vazamentos)"],[3,"Conjunto Motriz e Vedação","Junta do cárter","Ressecamento, extrusão e vazamento de óleo",6,6,4,"Média (Inspeção visual de vazamento no elevador)"],[3,"Conjunto Motriz e Vedação","Retentores","Ressecamento e vazamento (comando, virabrequim dianteiro e traseiro)",6,6,5,"Média (Inspeção visual de vazamentos e de umidade de óleo nas regiões de correia e câmbio)"],[3,"Conjunto Motriz e Vedação","Coxins","Ressecamento, rasgo, afundamento ou rompimento (coxim hidráulico vazado)",6,7,5,"Média (Inspeção visual e teste de movimentação do motor com alavanca ou marcha engatada)"],[3,"Sincronismo e Acessórios","Correia (ou corrente) de sincronismo","Desgaste, trincas, desalinhamento, salto de dente ou rompimento; folga e ruído da corrente",10,6,10,"Alta (Verificação do histórico/data da última troca e inspeção visual da correia sob a proteção)"],[3,"Sincronismo e Acessórios","Tensionadores (tensor, esticador)","Rolamento ruidoso ou travado; perda de tensão; vazamento do tensor hidráulico",10,6,10,"Alta (Escuta com o motor em funcionamento e verificação de folga e tensão com o motor desligado)"],[3,"Sincronismo e Acessórios","Polias","Folga, empeno, trincas, desgaste dos canais ou ruído; polia amortecedora com borracha deteriorada",7,4,6,"Média (Inspeção visual e verificação de folga, empeno e ruído com o motor em funcionamento)"],[3,"Sincronismo e Acessórios","Correias de acessórios (Poly-V)","Trincas, ressecamento, desgaste lateral ou deslizamento (apito)",7,7,4,"Média (Inspeção visual da correia e escuta de ruídos com o motor em funcionamento)"],[3,"Sincronismo e Acessórios","Alternador","Carga insuficiente, ruído no rolamento, diodo ou regulador defeituoso",7,5,6,"Média (Medição da tensão de carga com multímetro (motor ligado e sob carga elétrica) e escuta de ruído)"],[3,"Sincronismo e Acessórios","Ar-condicionado","Compressor ruidoso ou travado, vazamento de gás, embreagem magnética sem acionamento, condensador obstruído",4,7,4,"Média (Teste de funcionamento e da temperatura de saída do ar; verificação de ruídos)"],[3,"Injeção Eletrônica","Módulo ECU (Electronic Control Unit)","Falha de comu nicação, reprogramação indevida, corrosão ou queima de componentes internos",9,2,9,"Alta (Varredura completa via scanner OBD-II, com leitura de códigos de falha e dados em tempo real)"],[3,"Injeção Eletrônica","Rede CAN (Controller Area Network)","Falha de comunicação entre módulos; ruído ou curto na rede",7,3,9,"Média (Varredura OBD-II em todos os módulos, com atenção a códigos de comunicação)"],[3,"Injeção Eletrônica","Sondas lambda (Banco 1 e Banco 2)","Resposta lenta, leitura fixa ou aquecedor queimado",5,7,9,"Média (Leitura de dados em tempo real e de códigos via scanner)"],[3,"Injeção Eletrônica","Bateria","Baixa capacidade, sulfatação, polos oxidados, carcaça estufada ou vazando",5,7,5,"Média (Teste de carga/tensão com multímetro ou testador e inspeção visual dos polos e da carcaça)"],[3,"Injeção Eletrônica","Sensor MAF (Mass Air Flow)","Leitura fora de faixa ou contaminação do elemento sensor",5,6,8,"Média (Leitura em tempo real via scanner e verificação de vazamentos de ar na admissão)"],[3,"Injeção Eletrônica","Sensor de temperatura do ar de admissão","Leitura incorreta ou circuito aberto",4,4,8,"Média (Leitura em tempo real via scanner e comparação com a temperatura ambiente)"],[3,"Injeção Eletrônica","Sensor de detonação","Sinal ausente ou falso; falha do circuito",7,3,8,"Média (Varredura via scanner com leitura de dados de ignição)"],[3,"Injeção Eletrônica","Sensores de sincronismo","Sinal ausente, intermitente ou fora de fase",8,4,8,"Alta (Varredura via scanner e leitura de dados em tempo real)"],[3,"Injeção Eletrônica","Sensor de rotação","Sinal ausente ou errático",8,4,8,"Alta (Varredura via scanner e leitura de dados em tempo real)"],[3,"Injeção Eletrônica","Sensor de pressão de óleo","Leitura incorreta, vazamento no sensor ou luz de pressão acesa",8,4,6,"Alta (Observação das luzes do painel na partida e verificação com manômetro em caso de suspeita)"],[3,"Injeção Eletrônica","Módulos de Airbag","Luz de airbag acesa; códigos de falha; módulo, sensores ou mola espiral defeituosos; airbags acionados e não substituídos",10,3,8,"Alta (Observação da luz do painel na partida e varredura via scanner do módulo de airbag)"],[3,"Injeção Eletrônica","Chicotes de conexão dos sensores e dos componentes","Fiação ressecada, descascada, emendada, com oxidação ou conectores soltos",9,5,7,"Alta (Inspeção visual do compartimento do motor, do assoalho e dos conectores, com atenção a emendas e acessórios elétricos improvisados)"],[3,"Sistema de Ignição","Bobina","Falha de centelha, trincas ou fuga de isolamento (arco)",6,7,6,"Média (Varredura via scanner para códigos de falha de ignição e inspeção visual)"],[3,"Sistema de Ignição","Cabos de vela","Ressecamento do isolamento, trincas, fuga de corrente ou resistência elevada",5,7,6,"Média (Inspeção visual do isolamento e das conexões; avaliação do funcionamento em marcha lenta)"],[3,"Sistema de Ignição","Velas de ignição","Desgaste dos eletrodos, depósitos de carvão ou óleo, trincas no isolador",5,8,5,"Média (Inspeção visual das velas removidas, avaliando a cor e o estado dos eletrodos)"],[3,"Sistema de Ignição","Motor de partida","Giro lento, estalo sem giro, ruído de engrenamento ou travamento",5,5,4,"Média (Teste de partida a frio e a quente; escuta de ruídos e verificação do tempo de giro)"],[3,"Sistema de Combustível","Mangueiras flexíveis","Ressecamento, trincas ou vazamento nas conexões",9,4,5,"Alta (Inspeção visual ao longo do trajeto e nas conexões, buscando vazamentos e odor de combustível)"],[3,"Sistema de Combustível","Tubulações rígidas","Corrosão, amassamento ou vazamento nas conexões",9,3,6,"Alta (Inspeção visual no elevador, com atenção à oxidação e à umidade de combustível)"],[3,"Sistema de Combustível","Filtro de combustível","Obstrução, corrosão ou vazamento do corpo",5,6,6,"Média (Verificação do histórico de troca e inspeção visual do corpo; avaliação de desempenho em aceleração)"],[3,"Sistema de Combustível","Bomba de combustível","Baixa pressão ou vazão, ruído excessivo ou falha elétrica",8,5,7,"Alta (Escuta do acionamento ao ligar a ignição e verificação de pressão com manômetro, quando disponível)"],[3,"Sistema de Combustível","Sensor de nível (Bóia)","Leitura incorreta, oxidação da pista resistiva, bóia travada ou furada",3,5,4,"Baixa (Verificação do marcador ao variar o nível e inspeção visual do indicador no painel)"],[3,"Sistema de Combustível","Reservatório","Corrosão, amassamento, vazamento ou fixação solta",9,3,5,"Alta (Inspeção visual no elevador do tanque, das cintas e das conexões)"],[3,"Sistema de Combustível","Combustível (fluido)","Contaminação por água ou sedimentos; mistura inadequada; odor ou coloração anormal",6,3,7,"Média (Análise visual de cor, e presença de água) e avaliação do funcionamento a frio)"],[3,"Sistema de Arrefecimento","Radiador para resfriamento","Obstrução, corrosão, vazamento nos tanques ou na colmeia, aletas amassadas",9,5,5,"Alta (Inspeção visual de vazamentos e incrustações; observação da temperatura do motor em funcionamento)"],[3,"Sistema de Arrefecimento","Radiador de ar quente","Vazamento ou obstrução",5,3,6,"Média (Verificação de umidade e odor na cabine e teste de aquecimento)"],[3,"Sistema de Arrefecimento","Bomba d’água","Vazamento pelo selo ou furo de dreno, rolamento ruidoso ou folgado, rotor corroído",9,5,6,"Alta (Inspeção visual de vazamentos no furo de dreno e verificação de folga e ruído do rolamento)"],[3,"Sistema de Arrefecimento","Válvula termostática","Travada aberta ou fechada, abertura fora da temperatura",8,5,7,"Alta (Observação da curva de temperatura, leitura via scanner e comparação das mangueiras superior e inferior)"],[3,"Sistema de Arrefecimento","Eletroventilador","Não aciona, aciona fora da temperatura, ruído ou hélice danificada",8,5,5,"Alta (Teste de acionamento com o motor aquecido e o ar-condicionado ligado)"],[3,"Sistema de Arrefecimento","Reservatório de expansão","Trincas, vazamento, tampa com válvula defeituosa ou nível baixo",7,5,4,"Média (Inspeção visual de nível, trincas e estado da tampa, com o motor frio)"],[3,"Sistema de Arrefecimento","Mangueiras flexíveis","Ressecamento, trincas, estufamento, vazamento ou abraçadeiras soltas",8,6,5,"Alta (Inspeção visual e verificação de firmeza das mangueiras com o motor frio)"],[3,"Sistema de Arrefecimento","Tubulações rígidas","Corrosão, amassamento ou vazamento nas conexões",8,3,6,"Alta (Inspeção visual de vazamentos e oxidação nas conexões)"],[3,"Sistema de Arrefecimento","Fluido refrigerante","Nível baixo, contaminação por óleo, ferrugem ou borra; mistura inadequada ou água pura",9,6,6,"Alta (Inspeção visual de cor, nível e presença de óleo ou borra no reservatório)"],[3,"Sistema de Arrefecimento","Sensor de temperatura","Leitura incorreta ou circuito aberto",6,4,7,"Média (Comparação entre a leitura do painel e a do scanner, em tempo real)"],[3,"Sistema de Lubrificação","Medidor de nível (vareta)","Nível abaixo do mínimo ou acima do máximo; vareta ou tubo danificados",9,4,3,"Alta (Verificação do nível com o motor frio e do aspecto do óleo na vareta)"],[3,"Sistema de Lubrificação","Filtro de óleo","Obstrução, vazamento ou vencimento do intervalo de troca",7,6,6,"Média (Inspeção visual de vazamentos e do histórico de troca (etiqueta ou registro))"],[3,"Sistema de Lubrificação","Fluido lubrificante (Óleo)","Degradação, contaminação por água, combustível ou limalha; viscosidade inadequada; emulsão leitosa",9,6,7,"Alta (Análise visual de cor, odor e textura na vareta e na tampa de óleo)"],[3,"Sistema de Exaustão","Coletor de exaustão","Trinca, corrosão ou vazamento de gases",8,3,6,"Alta (Inspeção visual e escuta de vazamento com o motor em funcionamento)"],[3,"Sistema de Exaustão","Juntas do coletor","Queima ou vazamento de gases",6,5,5,"Média (Inspeção visual das juntas e escuta de vazamento com o motor em funcionamento)"],[3,"Sistema de Exaustão","Elemento catalisador","Obstrução, fusão do monólito, remoção ou ruído metálico interno",6,4,7,"Média (Inspeção visual da presença e integridade do catalisador; leitura via scanner; teste de rendimento)"],[3,"Sistema de Exaustão","Flexivel do escapamento","Rompimento da malha, vazamento ou corrosão",5,5,3,"Média (Inspeção visual e escuta de vazamentos)"],[3,"Sistema de Exaustão","Tubulação do escapamento","Corrosão, furos, fixações soltas ou amassamentos",5,6,3,"Média (Inspeção visual no elevador)"],[3,"Sistema de Exaustão","Silenciador de escape (ou abafador)","Corrosão, furos ou perda do material interno",3,7,3,"Baixa (Inspeção visual e avaliação do ruído com o motor em funcionamento)"],[3,"Sistema de Exaustão","Ponteira de escapamento","Corrosão, ponteira solta ou danificada; alteração não original",2,5,2,"Baixa (Inspeção visual)"],[3,"Sistema de Admissão","Coletor de admissão","Trinca, entrada falsa de ar, vazamento de vácuo ou sujeira interna (carvão)",5,4,7,"Média (Escuta de entrada de ar, leitura de dados via scanner e inspeção visual)"],[3,"Sistema de Admissão","Juntas do coletor","Ressecamento e entrada falsa de ar",4,5,7,"Média (Escuta de entrada de ar e inspeção visual das juntas)"],[3,"Sistema de Admissão","Corpo de borboleta (TBI-Throttle Body Injection)","Acúmulo de carvão e sujeira, atuador eletrônico falho ou sensor de posição defeituoso",6,6,6,"Média (Teste de aceleração e de marcha lenta; leitura de dados em tempo real via scanner)"],[3,"Sistema de Admissão","Bicos injetores","Entupimento, vazamento ou pulverização irregular",6,6,7,"Média (Leitura de dados via scanner e avaliação do funcionamento em marcha lenta e em aceleração)"],[3,"Sistema de Admissão","Mangueiras flexíveis","Ressecamento, trincas ou mangueiras soltas (entrada falsa de ar)",4,6,6,"Média (Inspeção visual e verificação de folgas e trincas)"],[3,"Sistema de Admissão","Filtro de ar","Obstrução ou sujeira excessiva; elemento mal vedado",3,7,2,"Baixa (Inspeção visual do elemento filtrante)"],[4,"Acionamento","Pedal de embreagem","Curso excessivo, pedal esponjoso ou duro; folga no eixo do pedal",6,5,3,"Média (Teste de curso e firmeza do pedal e engate das marchas)"],[4,"Acionamento","Atuador do pedal","Vazamento de fluido, vedação desgastada ou perda de pressão",6,4,6,"Média (Inspeção visual de vazamentos e teste de afundamento do pedal)"],[4,"Acionamento","Mangueiras flexíveis","Ressecamento, trincas ou vazamento nas conexões",6,3,6,"Média (Inspeção visual de trincas e vazamentos)"],[4,"Acionamento","Tubulações rígidas","Corrosão ou vazamento",6,2,7,"Média (Inspeção visual no elevador)"],[4,"Acoplamento e Câmbio","Conjunto de embreagem (platô, disco, atuador)","Disco desgastado, platô com perda de pressão, rolamento ruidoso ou patinamento",7,6,6,"Média (Teste de patinamento em marcha alta com carga e verificação do ponto de acoplamento)"],[4,"Acoplamento e Câmbio","Caixa de câmbio (manual ou automática)","Dificuldade ou desengate de marchas, ruído, trancos ou patinamento (automática), vazamentos, luz de falha",9,4,8,"Alta (Teste de engate de todas as marchas em movimento, avaliação de trancos e ruídos e varredura do módulo de controle, quando houver)"],[4,"Acoplamento e Câmbio","Fluido de lubrificação da caixa de câmbio","Nível baixo, degradação, contaminação por limalha ou água; vazamento pelos retentores",8,6,7,"Alta (Inspeção visual de vazamentos e, quando possível, verificação de nível, cor e odor do fluido)"],[4,"Transferência de Torque","Semieixos (com ou sem rolamento)","Empeno, trinca, folga nas estrias ou rolamento intermediário ruidoso",8,3,6,"Alta (Inspeção visual no elevador, verificação de folga e teste em movimento)"],[4,"Transferência de Torque","Junta homocinética (fixa ou deslizante/trizeta)","Folga e desgaste, com estalos em curvas (fixa) ou vibração em aceleração (deslizante); falta de graxa",8,6,6,"Alta (Teste em curvas fechadas com o volante esterçado e verificação de folga no elevador)"],[4,"Transferência de Torque","Coifas de homocinética","Rasgo, ressecamento ou abraçadeira solta, com vazamento de graxa",6,7,4,"Média (Inspeção visual no elevador, com atenção à graxa projetada ao redor)"],[5,"Monobloco e Lataria","Longarinas","Empeno, dobras, reparo por solda ou estiramento, corrosão perfurante",10,3,9,"Alta (Inspeção visual no elevador; verificação de soldas, selantes e simetria; medição de vãos e alinhamento)"],[5,"Monobloco e Lataria","Colunas","Deformação, solda não original, repintura e emendas; corrosão",10,3,9,"Alta (Inspeção visual; verificação da espessura de pintura, de soldas e emendas e do alinhamento dos vãos)"],[5,"Monobloco e Lataria","Painel corta-fogo","Deformação, trincas, emendas ou corrosão; vedação de passagens danificada",9,3,8,"Alta (Inspeção visual do compartimento do motor e da cabine, buscando emendas, deformações e vedação das passagens)"],[5,"Monobloco e Lataria","Assoalho","Corrosão, amassamentos, emendas, furos ou reparos improvisados",9,4,7,"Alta (Inspeção visual no elevador e sob os tapetes)"],[5,"Monobloco e Lataria","Portas","Desalinhamento, repintura, folga irregular, corrosão ou dobradiças gastas",5,5,5,"Média (Inspeção visual de vãos e alinhamento, espessura de pintura e funcionamento dos trincos)"],[5,"Monobloco e Lataria","Capôs","Amassamentos, repintura, desalinhamento ou trava defeituosa",5,4,4,"Média (Inspeção visual de vãos e alinhamento, espessura de pintura e funcionamento da trava)"],[5,"Monobloco e Lataria","Para-lamas","Amassamentos, repintura, desalinhamento ou corrosão",4,5,4,"Média (Inspeção visual de vãos, espessura de pintura e fixações)"],[5,"Monobloco e Lataria","Teto","Amassamento, repintura, corrosão ou infiltração; deformação por capotamento",7,3,5,"Média (Inspeção visual externa e interna, com verificação de pintura, selagem e infiltrações)"],[5,"Acabamento e Componentes da Carroceria","Vidros","Trincas, lascas ou riscos profundos; comando elétrico falho",8,6,6,"Alta (Inspeção visual e teste dos comandos)"],[5,"Acabamento e Componentes da Carroceria","Borrachas de vedação","Ressecamento, rasgos ou deslocamento",3,7,3,"Baixa (Inspeção visual)"],[5,"Acabamento e Componentes da Carroceria","Frisos","Frisos soltos, amassados ou desbotados",1,6,1,"Baixa (Inspeção visual)"],[5,"Acabamento e Componentes da Carroceria","Retrovisores","Trincas, regulagem elétrica sem resposta ou fixação solta",4,5,2,"Média (Inspeção visual e teste da regulagem elétrica)"],[5,"Acabamento e Componentes da Carroceria","Maçanetas","Maçanetas quebradas, folgadas ou travas sem funcionamento",2,5,2,"Baixa (Inspeção visual e teste de funcionamento)"],[5,"Acabamento e Componentes da Carroceria","Para-choques","Trincas, amassamentos, fixações soltas ou repintura",4,7,2,"Média (Inspeção visual de fixações, trincas e espessura de pintura)"],[5,"Acabamento e Componentes da Carroceria","Faróis","Lâmpadas queimadas, lentes opacas, trincas ou umidade interna; regulagem incorreta",6,6,2,"Média (Teste de acionamento das luzes baixa e alta; inspeção visual das lentes e da regulagem)"],[5,"Acabamento e Componentes da Carroceria","Lanternas","Lâmpadas queimadas, trincas, umidade ou falhas no circuito (freio, ré, seta)",6,5,2,"Média (Teste de acionamento das luzes (freio, ré, seta e posição) e inspeção visual)"]];
+const COMP=RAW.map((r,i)=>{const[S,O,D]=[r[4],r[5],r[6]];return{id:'c'+i,sis:r[0],sub:r[1],nome:r[2],falha:r[3],S,O,D,npr:S*O*D,classe:S>=8?'Alta':S>=4?'Média':'Baixa',met:r[7]}});
+const COMP_BY_ID=Object.fromEntries(COMP.map(c=>[c.id,c]));
+const STATUS=[['recebido','Recebido / em diagnóstico'],['aprovacao','Aguardando aprovação'],['execucao','Em execução'],['pronto','Pronto para retirada'],['entregue','Entregue']];
+const STATUS_CURTO={recebido:'Recebido',aprovacao:'Aguardando aprovação',execucao:'Em execução',pronto:'Pronto para retirada',entregue:'Entregue'};
+const COND={conf:'Conforme',aten:'Atenção',crit:'Crítico'};
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=s=>{if(typeof s==='number')return s;s=String(s||'').trim();if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0};
+const uid=(p='')=>p+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,12);
+const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>(b%36).toString(36)).join('');
+const hoje=()=>new Date().toISOString().slice(0,10);
+const agora=()=>new Date().toISOString();
+const fdata=d=>d?new Date(d.length<=10?d+'T12:00:00':d).toLocaleDateString('pt-BR'):'';
+const fdh=d=>d?new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const total=s=>(s.pecas||[]).reduce((a,p)=>a+num(p.qtd||1)*num(p.valor),0)+num(s.maoDeObra);
+const pecasTotal=s=>(s.pecas||[]).reduce((a,p)=>a+num(p.qtd||1)*num(p.valor),0);
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;e.setAttribute('role','status');document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+function store(k,v){try{if(v===undefined){const x=localStorage.getItem(k);return x?JSON.parse(x):null}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+
+/* ---------- servidor de demonstração (mesmo contrato do Apps Script) ---------- */
+let DEMO=null;
+function demoInit(){
+  DEMO=store('mscar-demo-v3');
+  if(DEMO)return;
+  const c1={id:'cl1',nome:'Carlos Pereira',telefone:'53999990001',email:'carlos@exemplo.com',consentimento:'2026-11-20T14:00:00.000Z'};
+  const c2={id:'cl2',nome:'Marina Souza',telefone:'53999990002',email:'',consentimento:'2026-12-01T10:00:00.000Z'};
+  const v1={id:'v1',clienteId:'cl1',placa:'ABC1D23',modelo:'Chevrolet Onix LT 1.0',ano:'2018',cor:'Prata',km:'45013',token:'demo-onix-carlos'};
+  const v2={id:'v2',clienteId:'cl2',placa:'QWE4R56',modelo:'Renault Clio Expression 1.0',ano:'2015',cor:'Branco',km:'71877',token:'demo-clio-marina'};
+  const i1={};const pick=n=>COMP.find(c=>c.nome.toLowerCase().startsWith(n));
+  [['pastilhas','crit','Lonas no limite, trocar antes de rodar.'],['fluido de freio','aten','Umidade acima do limite.'],['pivôs','aten','Folga leve no lado esquerdo.'],['correia de sincronismo','conf','']].forEach(([n,c,o])=>{const p=pick(n);if(p)i1[p.id]={c,o}});
+  const s1={id:'s1',veiculoId:'v1',data:'2026-12-09',km:'45013',descricao:'Revisão geral e ruído na frenagem.',status:'execucao',pecas:[{nome:'Pastilhas de freio dianteiras',qtd:1,valor:210},{nome:'Fluido de freio DOT4 500 ml',qtd:1,valor:38}],maoDeObra:180,autorizado:'2026-12-09T15:12:00.000Z',garantia:'90 dias para peças e serviço.',obs:'',inspecao:i1,fotos:[],emailAuto:false,emailEnviadoEm:'',entregueEm:''};
+  const s0={id:'s0',veiculoId:'v1',data:'2026-06-18',km:'38200',descricao:'Troca de óleo e filtros.',status:'entregue',retiradoPor:'Próprio dono (Carlos Pereira)',pecas:[{nome:'Óleo 5W30 sintético 4 L',qtd:1,valor:210},{nome:'Filtro de óleo',qtd:1,valor:32},{nome:'Filtro de ar',qtd:1,valor:45}],maoDeObra:90,autorizado:'2026-06-18T13:00:00.000Z',garantia:'',obs:'',inspecao:{},fotos:[],emailAuto:false,emailEnviadoEm:'',entregueEm:'2026-06-18'};
+  const s2={id:'s2',veiculoId:'v2',data:'2026-12-11',km:'71877',descricao:'Barulho na suspensão dianteira.',status:'recebido',pecas:[],maoDeObra:0,autorizado:'',garantia:'',obs:'',inspecao:{},fotos:[],emailAuto:false,emailEnviadoEm:'',entregueEm:''};
+  const mk=(id,vid,data,desc,pecas,mo,extra={})=>({id,veiculoId:vid,data,km:'',descricao:desc,status:'entregue',pecas,maoDeObra:mo,autorizado:data+'T13:00:00.000Z',garantia:'',obs:'',inspecao:{},fotos:[],emailAuto:false,emailEnviadoEm:'',entregueEm:data,retiradoPor:'Próprio dono',resultado:'todo',pendencias:'',previsao:'',...extra});
+  const extras=[
+    mk('h1','v2','2026-03-05','Troca de óleo e filtros.',[{nome:'Óleo 5W30 sintético 4 L',qtd:1,valor:210},{nome:'Filtro de óleo',qtd:1,valor:32}],90),
+    mk('h2','v2','2026-08-14','Pastilhas e discos dianteiros.',[{nome:'Pastilhas de freio dianteiras',qtd:1,valor:195},{nome:'Disco de freio dianteiro',qtd:2,valor:160},{nome:'Fluido de freio DOT 4',qtd:1,valor:38}],240),
+    mk('h3','v1','2026-02-10','Revisão de 40 mil km.',[{nome:'Óleo 5W30 sintético 4 L',qtd:1,valor:210},{nome:'Filtro de óleo',qtd:1,valor:32},{nome:'Filtro de ar',qtd:1,valor:45},{nome:'Filtro de combustível',qtd:1,valor:58}],220),
+    mk('h4','v1','2026-09-02','Amortecedores dianteiros e pivôs.',[{nome:'Amortecedor dianteiro',qtd:2,valor:340},{nome:'Pivô de suspensão',qtd:2,valor:85},{nome:'Kit coifa amortecedor',qtd:2,valor:60}],380)
+  ];
+  const cs=[['cl3','Roberto Lima','53999990003'],['cl4','Fernanda Alves','53999990004'],['cl5','Paulo Mendes','53999990005'],['cl6','Júlia Ramos','53999990006']].map(([id,nome,telefone])=>({id,nome,telefone,email:'',consentimento:'2026-10-01T10:00:00.000Z'}));
+  const vv=[['v3','cl3','MNO1A23','Renault Clio Expression 1.0','2005','Vermelho'],['v4','cl4','PQR2B34','Fiat Palio Fire 1.0','2008','Prata'],['v5','cl5','STU3C45','Toyota Corolla XEi 2.0','2012','Preto'],['v6','cl6','VWX4D56','Renault Clio Authentique 1.0','2007','Branco']].map(([id,clienteId,placa,modelo,ano,cor])=>({id,clienteId,placa,modelo,ano,cor,km:'',token:'demo-'+id+'-'+id+id+id}));
+  const P=(n,q,v,c)=>({nome:n,qtd:q,valor:v,custo:c});
+  const more=[
+    mk('g1','v3','2026-01-20','Barulho na suspensão dianteira.',[P('Amortecedor dianteiro',2,340,250),P('Pivô de suspensão',2,85,55)],320),
+    mk('g2','v3','2026-07-08','Troca de óleo e freios.',[P('Pastilhas de freio dianteiras',1,195,130),P('Óleo 5W30 sintético 4 L',1,210,150),P('Filtro de óleo',1,32,18)],200),
+    mk('g3','v6','2026-04-02','Suspensão e alinhamento.',[P('Bieleta da barra estabilizadora',2,70,40),P('Coxim do amortecedor',2,120,80)],280),
+    mk('g4','v6','2026-10-15','Revisão e troca de óleo.',[P('Óleo 5W30 sintético 4 L',1,210,150),P('Filtro de óleo',1,32,18),P('Filtro de ar',1,45,25)],150),
+    mk('g5','v4','2026-05-12','Embreagem patinando.',[P('Kit de embreagem',1,780,520),P('Rolamento de embreagem',1,140,90)],650),
+    mk('g6','v4','2026-11-03','Troca de óleo.',[P('Óleo 5W30 sintético 4 L',1,210,150),P('Filtro de óleo',1,32,18)],90),
+    mk('g7','v5','2026-06-25','Revisão de 100 mil km.',[P('Correia dentada kit',1,520,340),P('Bomba d água',1,310,200),P('Óleo 5W30 sintético 4 L',1,210,150),P('Filtro de óleo',1,32,18)],720),
+    mk('g8','v5','2026-11-18','Freios dianteiros.',[P('Pastilhas de freio dianteiras',1,260,170),P('Disco de freio dianteiro',2,190,120),P('Fluido de freio DOT 4',1,38,22)],260)
+  ];
+  DEMO={clientes:[c1,c2,...cs],veiculos:[v1,v2,...vv],servicos:[s1,s0,s2,...extras,...more]};
+  store('mscar-demo-v3',DEMO);
+}
+const T={Clientes:'clientes',Veiculos:'veiculos',Servicos:'servicos'};
+function demoServer(a,p){
+  demoInit();
+  switch(a){
+    case 'login':return{ok:p.pin==='1234',erro:'PIN incorreto.'};
+    case 'load':return{ok:true,...JSON.parse(JSON.stringify(DEMO))};
+    case 'save':{const L=DEMO[T[p.tabela]];const i=L.findIndex(x=>x.id===p.registro.id);if(i<0)L.push(p.registro);else L[i]=p.registro;store('mscar-demo-v3',DEMO);return{ok:true}}
+    case 'client':{const v=DEMO.veiculos.find(x=>x.token===p.token);if(!v)return{ok:false,erro:'Link inválido ou expirado.'};const c=DEMO.clientes.find(x=>x.id===v.clienteId)||{};
+      return{ok:true,veiculo:{placa:v.placa,modelo:v.modelo,ano:v.ano,cor:v.cor,km:v.km},cliente:{nome:String(c.nome||'').split(' ')[0]},servicos:JSON.parse(JSON.stringify(DEMO.servicos.filter(s=>s.veiculoId===v.id)))}}
+    case 'photo':return{ok:true,url:p.dataUrl};
+    case 'email':return{ok:true,simulado:true};
+  }
+  return{ok:false,erro:'Ação desconhecida.'};
+}
+let PIN='';
+async function call(action,payload={}){
+  if(!CONFIG.API_URL)return demoServer(action,payload);
+  try{
+    const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,pin:PIN,...payload})});
+    return await r.json();
+  }catch(e){return{ok:false,erro:'Sem conexão com o servidor. Tente de novo.'}}
+}
+
+/* ---------- estado ---------- */
+const ui={adm:{base:'aut',per:'tudo'},view:'login',nav:'servicos',sid:null,tab:'orc',open:null,filtro:'todos',q:'',voice:null,voiceText:'',cadastro:null,db:{clientes:[],veiculos:[],servicos:[]},client:null,saving:0};
+const getS=id=>ui.db.servicos.find(s=>s.id===id);
+const getV=id=>ui.db.veiculos.find(v=>v.id===id)||{};
+const getC=id=>ui.db.clientes.find(c=>c.id===id)||{};
+async function save(tabela,registro){
+  ui.saving++;const r=await call('save',{tabela,registro});ui.saving--;
+  if(!r.ok)toast(r.erro||'Não foi possível salvar.');
+  return r;
+}
+const linkCliente=v=>(CONFIG.SITE_URL||(location.origin+location.pathname))+'#c-'+v.token;
+
+/* ---------- ditado: interpreta frases e marca itens ---------- */
+const STOP=new Set(['de','do','da','dos','das','e','com','em','no','na','o','a','para','por','dianteira','dianteiro','traseira','traseiro']);
+const toks=s=>norm(s).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOP.has(w));
+const CW={crit:['critico','critica','urgente','trocar ja','estourado','estourada','vazando','vazamento','risco','perigo','quebrado','quebrada','no limite','sem pastilha','condenado'],aten:['atencao','desgaste','desgastado','desgastada','gasto','gasta','folga','ressecado','ressecada','sujo','suja','ruido','barulho','trincado','trincada','acompanhar','observar','oxidado','oxidada','umidade'],conf:['conforme','normal','ok','bom','boa','sem problema','sem problemas','tudo certo','em ordem','perfeito','perfeita']};
+function cond(t){const n=' '+norm(t)+' ';for(const k of['crit','aten','conf'])for(const w of CW[k])if(n.includes(' '+w+' ')||n.includes(' '+w+'.')||n.includes(' '+w+','))return k;return null}
+function matchComp(clause,sis){
+  const words=toks(clause).map(w=>w.slice(0,5));if(!words.length)return null;
+  let best=null;
+  for(const c of COMP){
+    if(sis!=null&&c.sis!==sis)continue;
+    const ct=c._t||(c._t=toks(c.nome).map(w=>w.slice(0,5)));
+    if(!ct.length)continue;
+    const hit=ct.filter(w=>words.includes(w)).length;
+    if(!hit)continue;
+    const ratio=hit/ct.length;if(ratio<.5)continue;
+    const sc=hit*10+ratio*5-ct.length*.1;
+    if(!best||sc>best.sc)best={c,sc};
+  }
+  return best&&best.c;
+}
+function interpretar(text,sis){
+  const clauses=String(text||'').split(/[.;\n]+|\bpr[oó]ximo\b|\bproxima\b|\bdepois\b/i).map(x=>x.replace(/^[,\s]+|[,\s]+$/g,'')).filter(Boolean);
+  const out=[];
+  for(const cl of clauses){
+    const c=matchComp(cl,sis);const k=cond(cl);
+    let o='';
+    if(c){let r=' '+cl+' ';[...toks(c.nome)].forEach(w=>{r=r.replace(new RegExp('\\b'+w+'\\w*','gi'),' ')});r=r.replace(/\b(cr[ií]tic[oa]|urgente|aten[cç][aã]o|conforme|normal|ok)\b/gi,' ').replace(/\s+/g,' ').replace(/^[,\s-]+|[,\s-]+$/g,'');o=r.length>2?r.charAt(0).toUpperCase()+r.slice(1):''}
+    out.push({clause:cl,id:c&&c.id,c:k,o});
+  }
+  return out;
+}
+
+/* ---------- ditado do orçamento ---------- */
+const CAP=t=>t.charAt(0).toUpperCase()+t.slice(1);
+function interpretarOrc(text){
+  let t=' '+String(text||'').replace(/R\$\s*/gi,'')+' ';
+  t=t.replace(/acrescentar\s+mais/gi,'acrescentar').replace(/\bmais\s+(?=\d)/gi,'acrescentar ');
+  const parts=t.split(/[,.;\n]+|\bpr[oó]ximo\b|\bmais\b|\be\b/i).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const pecas=[];let mo=null;
+  for(const cl of parts){
+    const n=norm(cl);
+    const m=cl.match(/(\d+(?:[.,]\d+)?)/);
+    if(/\bmao de obra\b/.test(n)){
+      if(m)mo={valor:num(m[1]),soma:/acrescent|adicion|soma|mais|aument/.test(n)};
+      continue;
+    }
+    const pm=cl.match(/(?:\b(?:por|a|de|valor)\s+)?(\d+(?:[.,]\d+)?)\s*(?:reais|real)\b|\bvalor\s+(\d+(?:[.,]\d+)?)/i);
+    const preco=pm?num(pm[1]||pm[2]):0;
+    let nome=(pm?cl.replace(pm[0],' '):cl).replace(/\b(trocar|troca|trocando|colocar|incluir|adicionar|acrescentar|fazer|substituir|lancar)\b/gi,' ')
+      .replace(/^\s*(de|do|da|por)\s+/i,' ').replace(/\b(abs|dot|esp|cvt|led|usb)\b/gi,x=>x.toUpperCase())
+      .replace(/\s+/g,' ').trim();
+    if(nome.length<3)continue;
+    pecas.push({nome:CAP(nome),qtd:1,valor:preco?String(preco):''});
+  }
+  return{pecas,mo};
+}
+
+/* ---------- botão de voz geral ---------- */
+const STATUS_KW=[['aprovacao',/aguardando (aprovacao|autorizacao|o cliente)|esperando (aprovacao|autorizacao)/],['execucao',/em execucao|executando|iniciar (o )?servico|comecar (o )?servico/],['entregue',/\bentreg(ue|ar|amos)\b|foi retirado|retirou/],['pronto',/\bpront[oa]\b|liberad[oa]|para retirar|para retirada/],['recebido',/\brecebid[oa]\b|em diagnostico|diagnosticando/]];
+function parseParte(cl){
+  let custo='';const cm=cl.match(/\bcusto\s+(?:de\s+)?(\d+(?:[.,]\d+)?)(?:\s*reais?)?/i);if(cm){custo=String(num(cm[1]));cl=cl.replace(cm[0],' ')}
+  const pm=cl.match(/(?:\b(?:por|a|de|valor)\s+)?(\d+(?:[.,]\d+)?)\s*(?:reais|real)\b|\bvalor\s+(\d+(?:[.,]\d+)?)/i);
+  const preco=pm?num(pm[1]||pm[2]):0;
+  let nome=(pm?cl.replace(pm[0],' '):cl).replace(/\b(eu quero|quero|vou|alterar|alterando|mudar|o or[cç]amento|no or[cç]amento|or[cç]amento|as pe[cç]as|pe[cç]as|incluir|trocar|troca|trocando|colocar|adicionar|acrescentar|fazer|substituir|lancar|lan[cç]ar)\b/gi,' ')
+    .replace(/^\s*(de|do|da|por|o|a|os|as|um|uma)\s+/i,' ').replace(/\b(abs|dot|esp|cvt|led|usb)\b/gi,x=>x.toUpperCase()).replace(/\s+/g,' ').trim();
+  return{nome:nome.length>=3?CAP(nome):'',valor:preco?String(preco):'',custo};
+}
+function obsApos(cl){
+  const n=norm(cl);let best=-1,len=0;
+  for(const k of['crit','aten','conf'])for(const w of CW[k]){const i=n.indexOf(w);if(i>=0&&(best<0||i<best)){best=i;len=w.length}}
+  if(best<0)return '';
+  const r=cl.slice(best+len).replace(/^[\s,:-]+|[\s,]+$/g,'');return r.length>2?CAP(r):'';
+}
+function interpretarGeral(text){
+  let t=' '+String(text||'').replace(/R\$\s*/gi,'')+' ';
+  t=t.replace(/acrescentar\s+mais/gi,'acrescentar').replace(/\bmais\s+(?=\d)/gi,'acrescentar ');
+  const parts=t.split(/[,.;\n]+|\bpr[oó]ximo\b|\bmais\b|\be\b/i).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const L=[];let ctx=null;
+  for(const cl of parts){
+    const n=norm(cl);const m=cl.match(/(\d+(?:[.,]\d+)?)/);
+    let st=null;for(const [k,re] of STATUS_KW)if(re.test(n)){st=k;break}
+    if(st&&!/\bor[cç]amento\b/.test(n)){L.push({k:'status',v:st,txt:'Status: '+STATUS.find(x=>x[0]===st)[1]});continue}
+    if(/(whats|zap)/.test(n)&&/(abrir|abre|enviar|mandar|chamar|falar)/.test(n)){L.push({k:'wa',txt:'Abrir o WhatsApp do cliente com a mensagem pronta'});continue}
+    if(/\b(prazo|previsao)\b/.test(n)){const d=n.match(/(\d+)\s*dias?/);const um=/\bum dia\b|\bmais um\b/.test(n);const dias=d?+d[1]:um?1:0;if(dias){L.push({k:'prazo',v:dias,txt:'Prazo de entrega: somar '+dias+' dia'+(dias>1?'s':'')})}continue}
+    if(/\b(pendencia|pendente|ficou para depois|deixou para depois)\b/.test(n)){const o=cl.replace(/.*?(pend[eê]ncias?|pendente|ficou para depois|deixou para depois)\s*(:|de)?\s*/i,'').trim();L.push({k:'pend',v:CAP(o||cl),txt:'Pendência: '+(o||cl)});continue}
+    if(/cliente/.test(n)&&/(fez|executou|aprovou|autorizou)/.test(n)&&/(tudo|todo|parte|parcial|nao)/.test(n)&&!/mao de obra/.test(n)){const r=/\bnao\b/.test(n)?'nao':/(parte|parcial)/.test(n)?'parcial':'todo';L.push({k:'res',v:r,txt:'Cliente fez: '+({todo:'todo o serviço',parcial:'só parte',nao:'não fez'}[r])});continue}
+    if(/\bmao de obra\b/.test(n)){if(m){const soma=/acrescent|adicion|soma|mais|aument/.test(n);L.push({k:'mo',v:num(m[1]),soma,txt:'Mão de obra: '+(soma?'somar ':'definir ')+brl(num(m[1]))});}continue}
+    if(/^garantia\b|\bgarantia (de|por)\b/.test(n)){const g=cl.replace(/.*?garantia\s*(de|por|:)?\s*/i,'').trim();if(g)L.push({k:'gar',v:CAP(g),txt:'Garantia: '+g});continue}
+    if(/\b(observacao|recado)\b/.test(n)){const o=cl.replace(/.*?(observa[cç][aã]o|recado)\s*(:|para o cliente)?\s*/i,'').trim();if(o)L.push({k:'obs',v:CAP(o),txt:'Recado ao cliente: '+o});continue}
+    if(/\bautoriz/.test(n)&&/\bcliente|autorizou|autorizado/.test(n)){L.push({k:'aut',txt:'Registrar autorização do cliente'});continue}
+    if(/\binspecao\b/.test(n)){ctx='insp';continue}
+    if(/\bor[cç]amento\b/.test(n)||(/\bpecas?\b/.test(n)&&!matchComp(cl,null))){ctx='orc';const p=parseParte(cl);if(p.nome&&norm(p.nome).split(' ').length>0&&!/^(o|a)?$/.test(norm(p.nome))&&p.nome.length>3&&!/^(alterar|mudar)/i.test(p.nome))L.push({k:'peca',v:p,txt:'Peça: '+p.nome+(p.valor?' · '+brl(num(p.valor)):' · valor a preencher')});continue}
+    const c=matchComp(cl,null),k=cond(cl);
+    if(c&&k&&ctx!=='orc'||(c&&k&&/\b(critic|atencao|conforme|urgente)/.test(n))){
+      const o=obsApos(cl);
+      L.push({k:'insp',v:{id:c.id,c:k,o},txt:c.nome+' ('+SIS[c.sis]+'): '+COND[k]+(o?' · '+o:'')});continue}
+    if(ctx==='orc'||/^\s*(trocar|troca|colocar|incluir|adicionar|substituir)\b/i.test(cl)){const p=parseParte(cl);if(p.nome)L.push({k:'peca',v:p,txt:'Peça: '+p.nome+(p.valor?' · '+brl(num(p.valor)):' · valor a preencher')});continue}
+    L.push({k:'nao',txt:'Não entendi: "'+cl+'"'});
+  }
+  return L;
+}
+function aplicarGeral(s,L,marcados){
+  s.pecas=s.pecas||[];s.inspecao=s.inspecao||{};let n=0,irEnviar=false,irWa=false;
+  L.forEach((x,i)=>{if(!marcados[i]||x.k==='nao')return;n++;
+    if(x.k==='peca')s.pecas.push({nome:x.v.nome,qtd:1,valor:x.v.valor,custo:x.v.custo||''});
+    else if(x.k==='mo')s.maoDeObra=x.soma?num(s.maoDeObra)+x.v:x.v;
+    else if(x.k==='gar')s.garantia=x.v;
+    else if(x.k==='obs')s.obs=x.v;
+    else if(x.k==='aut'){s.autorizado=agora();if(s.status==='recebido'||s.status==='aprovacao')s.status='execucao'}
+    else if(x.k==='insp')s.inspecao[x.v.id]={c:x.v.c,o:x.v.o};
+    else if(x.k==='wa')irWa=true;
+    else if(x.k==='prazo'){const b=new Date((s.previsao||hoje())+'T12:00:00');b.setDate(b.getDate()+x.v);s.previsao=b.toISOString().slice(0,10)}
+    else if(x.k==='pend')s.pendencias=(s.pendencias?s.pendencias+'; ':'')+x.v;
+    else if(x.k==='res')s.resultado=x.v;
+    else if(x.k==='status'){if(x.v==='entregue'){irEnviar=true}else{if(s.entregueEm){s.entregueEm='';s.retiradoPor=''}s.status=x.v}}
+  });
+  return{n,irEnviar,irWa};
+}
+function interpretarVeiculo(text){
+  const t=String(text||'');const out={};
+  const kw='placa|modelo|ano|cor|km|quilometragem|cliente|nome|problema|defeito|queixa|servi[cç]o|reclama|data';
+  const campo=nome=>{const m=t.match(new RegExp('\\b(?:'+nome+')\\b[:\\s]+(.+?)(?=\\s+\\b(?:'+kw+')\\b|$)','i'));return m?m[1].trim().replace(/[.,;]+$/,''):''};
+  const pl=t.match(/\bplaca\b[:\s]*([A-Za-z0-9 \-]{5,14})/i);
+  if(pl){const raw=pl[1].replace(/[\s\-]/g,'').toUpperCase().slice(0,7);if(raw.length>=7)out.placa=raw}
+  const mo=campo('modelo|carro|ve[ií]culo');if(mo)out.modelo=CAP(mo);
+  const an=t.match(/\bano\b[:\s]*(19\d{2}|20\d{2})/i);if(an)out.ano=an[1];
+  const co=campo('cor');if(co)out.cor=CAP(co.split(' ').slice(0,2).join(' '));
+  const km=t.match(/\b(?:km|quilometragem|quil[oô]metros)\b[:\s]*([\d.]+)/i);if(km)out.km=km[1].replace(/\./g,'');
+  const nm=campo('cliente|nome');if(nm)out.nome=nm.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
+  const ds=campo('problema|defeito|queixa|servi[cç]o|reclama');if(ds)out.desc=CAP(ds);
+  return out;
+}
+function snapshotNovo(){const f=ui.cadastro||(ui.cadastro={});const g=id=>$(id)?$(id).value:undefined;f.pre=Object.assign({},f.pre,Object.fromEntries(Object.entries({nome:g('#n-nome'),placa:g('#n-placa'),modelo:g('#n-modelo'),ano:g('#n-ano'),cor:g('#n-cor'),km:g('#n-km'),desc:g('#n-desc')}).filter(([k,v])=>v!==undefined)))}
+
+/* ---------- telas: comuns ---------- */
+const root=$('#root');
+const demoBanner=()=>CONFIG.API_URL?'':'<div class="banner"><b>Modo demonstração.</b> Os dados ficam só neste navegador. PIN de teste: <b>1234</b>. O envio de e-mail é simulado.</div>';
+function topbar(extra=''){return `<header class="top">${LOGO}<span class="sp"></span>${extra}</header>`}
+const statusEf=s=>s.entregueEm?'entregue':s.status;
+function statusPill(s){return `<span class="pill s-${s}">${STATUS_CURTO[s]||s}</span>`}
+function stepsHtml(s,edit){
+  const idx=STATUS.findIndex(x=>x[0]===statusEf(s));
+  return `<div class="steps ${edit?'edit':''}" role="list">${STATUS.map((x,i)=>`<div role="listitem" class="step ${i<idx?'done':i===idx?'now':''}" ${edit?`data-act="status" data-v="${x[0]}" tabindex="0"`:''}>${x[1]}</div>`).join('')}</div>`;
+}
+function resumoInsp(s){
+  const v=Object.values(s.inspecao||{});
+  return{conf:v.filter(x=>x.c==='conf').length,aten:v.filter(x=>x.c==='aten').length,crit:v.filter(x=>x.c==='crit').length};
+}
+function achados(s){
+  return Object.entries(s.inspecao||{}).filter(([id,x])=>(x.c==='crit'||x.c==='aten')&&COMP_BY_ID[id]).map(([id,x])=>({nome:COMP_BY_ID[id].nome,sistema:SIS[COMP_BY_ID[id].sis],c:x.c,o:x.o||''}))
+    .sort((a,b)=>(a.c==='crit'?0:1)-(b.c==='crit'?0:1));
+}
+function orcamentoHtml(s){
+  const pc=s.pecas||[];
+  if(!pc.length&&!num(s.maoDeObra))return '<p class="mute">O orçamento ainda não foi montado.</p>';
+  return `<table><thead><tr><th>Peça</th><th class="n">Qtd</th><th class="n">Valor</th></tr></thead><tbody>${pc.map(p=>`<tr><td>${esc(p.nome)}</td><td class="n">${esc(p.qtd||1)}</td><td class="n">${brl(num(p.qtd||1)*num(p.valor))}</td></tr>`).join('')}
+  <tr><td>Mão de obra</td><td class="n"></td><td class="n">${brl(num(s.maoDeObra))}</td></tr></tbody></table>
+  <p class="row" style="justify-content:space-between;margin-top:10px"><span>Total</span><span class="total">${brl(total(s))}</span></p>
+  <p class="small ${s.autorizado?'':'mute'}" style="margin:4px 0 0">${s.autorizado?'Autorizado pelo cliente em '+fdh(s.autorizado):'Aguardando autorização do cliente.'}</p>
+  ${s.garantia?`<p class="small mute" style="margin:6px 0 0">Garantia: ${esc(s.garantia)}</p>`:''}`;
+}
+
+/* ---------- login ---------- */
+function viewLogin(msg=''){
+  root.innerHTML=topbar()+`<main class="wrap">${demoBanner()}<div class="card"><h2>Painel da oficina</h2><p class="mute">Digite o PIN para entrar.</p>
+  <label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password">
+  <p id="lerr" class="small" style="color:var(--bad);min-height:20px">${esc(msg)}</p>
+  <button class="btn" data-act="login">Entrar</button></div></main>`;
+  $('#pin').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+}
+async function doLogin(){
+  PIN=$('#pin').value;const r=await call('login',{pin:PIN});
+  if(!r.ok){$('#lerr').textContent=r.erro||'PIN incorreto.';return}
+  await reload();ui.view='admin';ui.nav='servicos';render();
+}
+async function reload(){const r=await call('load');if(r.ok){ui.db={clientes:r.clientes||[],veiculos:r.veiculos||[],servicos:r.servicos||[]}}else toast(r.erro||'Erro ao carregar.')}
+
+/* ---------- painel: estrutura ---------- */
+function render(){
+  if(ui.view==='login')return viewLogin();
+  if(ui.view==='client')return renderClient();
+  let main='';
+  if(ui.sid)main=viewServico();else if(ui.vid)main=viewVeiculo();else if(ui.nav==='novo')main=viewNovo();else if(ui.nav==='clientes')main=viewClientes();else if(ui.nav==='admin')main=viewAdmin();else main=viewLista();
+  root.innerHTML=topbar('<button class="btn ghost" data-act="logout">Sair</button>')+`<main class="wrap">${demoBanner()}${main}</main>
+  <nav class="nav" aria-label="Principal"><button data-act="nav" data-v="servicos" ${!ui.sid&&ui.nav==='servicos'?'aria-current="page"':''}>Serviços</button><button data-act="nav" data-v="novo" ${!ui.sid&&ui.nav==='novo'?'aria-current="page"':''}>Novo</button><button data-act="nav" data-v="clientes" ${!ui.sid&&ui.nav==='clientes'?'aria-current="page"':''}>Clientes</button><button data-act="nav" data-v="admin" ${!ui.sid&&ui.nav==='admin'?'aria-current="page"':''}>Administrador</button></nav>
+  <button class="fab" data-act="assist" aria-label="Falar com o app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg>Falar</button>`;
+}
+
+/* lista */
+const nq=t=>norm(t).replace(/[^a-z0-9 ]/g,'');
+function listaItens(){
+  const q=nq(ui.q);
+  return ui.db.servicos.filter(s=>{
+    const v=getV(s.veiculoId),c=getC(v.clienteId);
+    if(ui.filtro==='ativos'&&s.entregueEm)return false;
+    if(ui.filtro==='entregues'&&!s.entregueEm)return false;
+    return !q||nq(v.placa+' '+v.modelo+' '+v.cor+' '+c.nome).includes(q);
+  }).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+}
+function listaHtml(){
+  const L=listaItens();
+  if(!L.length)return '<p class="mute">Nenhum serviço encontrado.</p>';
+  return L.map(s=>{const v=getV(s.veiculoId),c=getC(v.clienteId);
+    return `<button class="card item-card" data-act="abrir" data-id="${s.id}"><div class="row"><span class="plate">${esc(v.placa)}</span><span class="grow"><b>${esc(v.modelo)}</b><br><span class="mute small">${esc(c.nome)} · ${fdata(s.data)}</span></span><span>${statusPill(statusEf(s))}</span></div>
+    <div class="row small mute" style="margin-top:6px;justify-content:space-between"><span>${esc(s.descricao||'')}</span><b>${total(s)?brl(total(s)):''}</b></div></button>`}).join('');
+}
+function viewLista(){
+  return `<h2 style="margin-bottom:10px">Serviços</h2>
+  <input id="busca" type="text" placeholder="Buscar por placa, modelo ou cliente" value="${esc(ui.q)}" aria-label="Buscar">
+  <div class="tabs" role="tablist">${[['todos','Todos'],['ativos','Em andamento'],['entregues','Entregues']].map(([k,t])=>`<button class="tab" role="tab" aria-selected="${ui.filtro===k}" data-act="filtro" data-v="${k}">${t}</button>`).join('')}</div>
+  <div id="lista">${listaHtml()}</div>`;
+}
+
+/* novo serviço */
+function viewNovo(){
+  const f=ui.cadastro||(ui.cadastro={clienteId:'',veiculoId:'',novoCliente:false,novoVeiculo:false});const pre=f.pre||{};
+  const vs=ui.db.veiculos.filter(v=>v.clienteId===f.clienteId);
+  return `<h2 style="margin-bottom:10px">Novo serviço</h2><div class="card">
+  <label for="f-cli">Cliente</label>
+  <select id="f-cli" data-ch="f-cli"><option value="">Selecione</option>${ui.db.clientes.map(c=>`<option value="${c.id}" ${f.clienteId===c.id&&!f.novoCliente?'selected':''}>${esc(c.nome)}</option>`).join('')}<option value="__novo" ${f.novoCliente?'selected':''}>+ Cadastrar novo cliente</option></select>
+  ${f.novoCliente?`<label for="n-nome">Nome completo</label><input id="n-nome" type="text" autocomplete="off" value="${esc(pre.nome||'')}">
+  <div class="grid2"><div><label for="n-tel">WhatsApp (com DDD)</label><input id="n-tel" type="tel" inputmode="tel"></div><div><label for="n-mail">E-mail (opcional)</label><input id="n-mail" type="email"></div></div>
+  <label class="row" style="color:var(--ink);align-items:flex-start;gap:8px"><input id="n-lgpd" type="checkbox" style="margin-top:4px"><span class="small">O cliente autorizou o uso dos seus dados para acompanhar o serviço e, se informado, receber o relatório por e-mail (LGPD).</span></label>`:''}
+  ${f.clienteId&&!f.novoCliente?`<label for="f-vei">Veículo</label><select id="f-vei" data-ch="f-vei"><option value="">Selecione</option>${vs.map(v=>`<option value="${v.id}" ${f.veiculoId===v.id&&!f.novoVeiculo?'selected':''}>${esc(v.placa)} · ${esc(v.modelo)}</option>`).join('')}<option value="__novo" ${f.novoVeiculo?'selected':''}>+ Cadastrar novo veículo</option></select>`:''}
+  ${(f.novoCliente||f.novoVeiculo)?`<div class="grid2"><div><label for="n-placa">Placa</label><input id="n-placa" type="text" maxlength="8" style="text-transform:uppercase" value="${esc(pre.placa||'')}"></div><div><label for="n-modelo">Modelo</label><input id="n-modelo" type="text" placeholder="Ex.: Gol 1.0" value="${esc(pre.modelo||'')}"></div><div><label for="n-ano">Ano</label><input id="n-ano" type="number" inputmode="numeric" value="${esc(pre.ano||'')}"></div><div><label for="n-cor">Cor</label><input id="n-cor" type="text" value="${esc(pre.cor||'')}"></div></div>`:''}
+  <div class="grid2"><div><label for="n-km">Quilometragem atual</label><input id="n-km" type="number" inputmode="numeric" value="${esc(pre.km||'')}"></div><div><label for="n-data">Data de entrada</label><input id="n-data" type="date" value="${hoje()}"></div></div>
+  <label for="n-desc">Queixa do cliente / serviço pedido</label><textarea id="n-desc">${esc(pre.desc||'')}</textarea>
+  <p style="margin-top:14px"><button class="btn" data-act="criar">Abrir serviço</button></p></div>`;
+}
+async function criarServico(){
+  const f=ui.cadastro||{};let cli,vei;
+  if(f.novoCliente){
+    const nome=$('#n-nome').value.trim();if(!nome)return toast('Informe o nome do cliente.');
+    cli={id:uid('cl'),nome,telefone:$('#n-tel').value.replace(/\D/g,''),email:$('#n-mail').value.trim(),consentimento:$('#n-lgpd').checked?agora():''};
+    if(!cli.consentimento&&!confirm('Sem a confirmação do consentimento, o e-mail automático ficará bloqueado. Continuar?'))return;
+    await save('Clientes',cli);ui.db.clientes.push(cli);
+  }else cli=getC(f.clienteId);
+  if(!cli||!cli.id)return toast('Escolha o cliente.');
+  if(f.novoCliente||f.novoVeiculo){
+    const placa=$('#n-placa').value.trim().toUpperCase();if(!placa)return toast('Informe a placa.');
+    vei={id:uid('v'),clienteId:cli.id,placa,modelo:$('#n-modelo').value.trim(),ano:$('#n-ano').value,cor:($('#n-cor')?$('#n-cor').value.trim():''),km:$('#n-km').value,token:token()};
+    await save('Veiculos',vei);ui.db.veiculos.push(vei);
+  }else vei=getV(f.veiculoId);
+  if(!vei||!vei.id)return toast('Escolha o veículo.');
+  const s={id:uid('s'),veiculoId:vei.id,data:$('#n-data').value||hoje(),km:$('#n-km').value||vei.km,descricao:$('#n-desc').value.trim(),status:'recebido',pecas:[],maoDeObra:0,autorizado:'',garantia:'',obs:'',inspecao:{},fotos:[],emailAuto:false,emailEnviadoEm:'',entregueEm:'',retiradoPor:'',resultado:'',pendencias:'',previsao:''};
+  await save('Servicos',s);ui.db.servicos.push(s);
+  ui.cadastro=null;ui.sid=s.id;ui.tab='orc';render();toast('Serviço aberto.');
+}
+
+/* clientes */
+function clientesHtml(){
+  const q=nq(ui.qc||'');
+  const L=ui.db.clientes.filter(c=>{if(!q)return true;const vs=ui.db.veiculos.filter(v=>v.clienteId===c.id);return nq(c.nome+' '+(c.telefone||'')).includes(q)||vs.some(v=>nq(v.placa+' '+v.modelo+' '+(v.cor||'')).includes(q))});
+  return L.map(c=>{
+    const vs=ui.db.veiculos.filter(v=>v.clienteId===c.id);
+    return `<div class="card"><b>${esc(c.nome)}</b><div class="small mute">${esc(c.telefone||'sem telefone')} · ${esc(c.email||'sem e-mail')}</div>
+    ${vs.map(v=>{const n=ui.db.servicos.filter(s=>s.veiculoId===v.id).length;const hit=q&&nq(v.placa+' '+v.modelo+' '+(v.cor||'')).includes(q);return `<div class="row" style="margin-top:10px${hit?';background:var(--warnbg);border-radius:8px;padding:6px':''}"><span class="plate" style="font-size:18px">${esc(v.placa)}</span><span class="grow small">${esc(v.modelo)} · ${n} serviço${n===1?'':'s'}</span><button class="btn sec sm" data-act="abrir-v" data-id="${v.id}">Abrir veículo</button></div>`}).join('')||'<p class="small mute">Nenhum veículo.</p>'}</div>`}).join('')||'<p class="mute">Nada encontrado para essa busca.</p>';
+}
+function viewClientes(){
+  return `<h2 style="margin-bottom:10px">Clientes e veículos</h2>
+  <input id="busca-c" type="text" placeholder="Buscar por placa, modelo, cor, nome ou telefone" value="${esc(ui.qc||'')}" aria-label="Buscar cliente ou veículo">
+  <p class="small mute" style="margin:6px 0 12px">Digite a placa com ou sem hífen. Ao achar o carro, toque em Abrir veículo para ver o histórico.</p>
+  <div id="lista-c">${clientesHtml()}</div>`;
+}
+
+/* ---------- administrador (KPIs) ---------- */
+const CATS=[['Troca de óleo e filtros',/oleo|filtro/],['Freios',/freio|pastilha|disco|lona|tambor|pinca/],['Suspensão',/amortecedor|mola|pivo|bieleta|bandeja|batente|coifa|suspensao|barra estabilizadora|terminal/],['Direção',/direcao|terminal|caixa de direcao|barra axial|hidraulic/],['Embreagem e câmbio',/embreagem|cambio|marcha|atuador|disco de embreagem|plato/],['Motor e correia',/correia|tensor|bomba|vela|cabecote|junta|motor|vela|bobina|radiador|arrefecimento|termostato/],['Elétrica e injeção',/bateria|alternador|motor de partida|sensor|modulo|injecao|bico|eletric|lampada|farol/],['Rodas e pneus',/pneu|roda|rolamento|alinhamento|balanceamento|cubo/],['Ar-condicionado',/ar condicionado|ar-condicionado|compressor|gas/],['Escapamento',/escapamento|silencioso|catalisador/],['Revisão / diagnóstico',/revisao|diagnostic|inspecao|check/]];
+function categoriaServ(s){const t=norm((s.descricao||'')+' '+(s.pecas||[]).map(p=>p.nome).join(' '));const hit=CATS.filter(([n,re])=>re.test(t)).map(x=>x[0]);return hit.length?hit:['Outros'];}
+function rankHtml(rows,fmt){const m=Math.max(1,...rows.map(r=>r.v));return rows.map(r=>`<div class="rk"><span>${r.t}</span><b>${fmt?fmt(r):r.v}</b><div class="bar"><i style="width:${r.v/m*100}%"></i></div></div>`).join('')||'<p class="small mute">Sem dados no período.</p>'}
+const MARCAS=['chevrolet','gm','fiat','volkswagen','vw','ford','renault','peugeot','citroen','toyota','honda','hyundai','nissan','jeep','kia','mitsubishi','mercedes','mercedes-benz','bmw','audi','suzuki','chery','caoa','volvo'];
+function familia(m){const t=String(m||'').trim().split(/\s+/);let i=0;while(i<t.length-1&&MARCAS.includes(norm(t[i])))i++;return CAP((t[i]||'Outro').toLowerCase())}
+function faixaAno(a){a=parseInt(a);if(!a)return 'Ano n/d';const i=Math.floor(a/5)*5;return i+'–'+(i+4)}
+function filtraServ(base,per){
+  const lim=per==='tudo'?0:+per;const now=new Date();
+  return ui.db.servicos.filter(x=>{
+    if(base==='aut'&&!(x.autorizado||x.entregueEm))return false;
+    if(base==='ent'&&!x.entregueEm)return false;
+    if(lim){const d=new Date(String(x.data).slice(0,10)+'T12:00:00');if((now-d)/864e5>lim)return false}
+    return true});
+}
+function somaServ(L){
+  let pecasV=0,moV=0,custo=0,comCusto=0,nPecas=0,semValor=0;
+  L.forEach(x=>{moV+=num(x.maoDeObra);(x.pecas||[]).forEach(p=>{const q=num(p.qtd||1)||1;const v=num(p.valor)*q;if(!num(p.valor))semValor++;pecasV+=v;nPecas+=q;if(num(p.custo)){custo+=num(p.custo)*q;comCusto+=v}})});
+  return{pecasV,moV,custo,comCusto,nPecas,semValor,tot:pecasV+moV,lucro:moV+(comCusto-custo),cobertura:pecasV?comCusto/pecasV:0};
+}
+function rankPecas(L){
+  const pc={};
+  L.forEach(x=>(x.pecas||[]).forEach(p=>{const q=num(p.qtd||1)||1,v=num(p.valor)*q;const key=toks(p.nome).slice(0,2).map(w=>w.slice(0,5)).join(' ')||norm(p.nome);const g=pc[key]||(pc[key]={nomes:{},qtd:0,valor:0,serv:0});g.nomes[p.nome]=(g.nomes[p.nome]||0)+1;g.qtd+=q;g.valor+=v;g.serv++}));
+  return Object.values(pc).map(g=>({nome:Object.entries(g.nomes).sort((a,b)=>b[1]-a[1])[0][0],qtd:g.qtd,valor:g.valor,serv:g.serv})).sort((a,b)=>b.qtd-a.qtd||b.valor-a.valor);
+}
+function rankCats(L){const c={};L.forEach(x=>categoriaServ(x).forEach(k=>c[k]=(c[k]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1])}
+function rankCrit(L){const c={};L.forEach(x=>Object.entries(x.inspecao||{}).forEach(([id,i])=>{if((i.c==='crit'||i.c==='aten')&&COMP_BY_ID[id]){const n=COMP_BY_ID[id].nome+' ('+SIS[COMP_BY_ID[id].sis]+')';const g=c[n]||(c[n]={crit:0,aten:0});g[i.c]++}}));return Object.entries(c).sort((a,b)=>(b[1].crit*3+b[1].aten)-(a[1].crit*3+a[1].aten))}
+function admDados(){
+  const L=filtraServ(ui.adm.base,ui.adm.per);const t=somaServ(L);
+  return{L,...t,pecasTop:rankPecas(L),cats:rankCats(L),crit:rankCrit(L),veic:new Set(L.map(x=>x.veiculoId)).size};
+}
+function frotaGrupos(L){
+  const G={};
+  L.forEach(x=>{const v=getV(x.veiculoId);const fam=familia(v.modelo),fx=faixaAno(v.ano);const k=fam+'|'+fx;const g=G[k]||(G[k]={fam,fx,veics:new Set(),L:[]});g.veics.add(v.id);g.L.push(x)});
+  return Object.values(G).map(g=>({...g,n:g.veics.size,visitas:g.L.length,receita:somaServ(g.L).tot,pecas:rankPecas(g.L),cats:rankCats(g.L),crit:rankCrit(g.L)})).sort((a,b)=>b.visitas-a.visitas||b.receita-a.receita);
+}
+function mesStr(d){return String(d).slice(0,7)}
+function viewAdmin(){
+  const d=admDados(),n=d.L.length;
+  const o=(v,t,cur)=>`<option value="${v}" ${cur===v?'selected':''}>${t}</option>`;
+  const base=ui.adm.base;
+  const todos=filtraServ(base,'tudo');
+  const hoje0=new Date();const ym=(dt)=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');
+  const mAt=ym(hoje0),prev=new Date(hoje0.getFullYear(),hoje0.getMonth()-1,1),mAnt=ym(prev);
+  const sAt=somaServ(todos.filter(x=>mesStr(x.data)===mAt)),sAnt=somaServ(todos.filter(x=>mesStr(x.data)===mAnt));
+  const var_=sAnt.tot?(sAt.tot-sAnt.tot)/sAnt.tot*100:null;
+  // indicadores
+  const orc=ui.db.servicos.filter(x=>total(x)>0);
+  const aprov=orc.filter(x=>x.autorizado||x.entregueEm),naoAp=orc.filter(x=>!(x.autorizado||x.entregueEm));
+  const parado=naoAp.reduce((a,x)=>a+total(x),0);
+  const pend=ui.db.servicos.filter(x=>(x.pendencias||'').trim()||x.resultado==='parcial'||x.resultado==='nao');
+  const porCli={};ui.db.servicos.forEach(x=>{const v=getV(x.veiculoId);if(!v.clienteId)return;(porCli[v.clienteId]=porCli[v.clienteId]||new Set()).add(String(x.data).slice(0,10))});
+  const nCli=Object.keys(porCli).length,volt=Object.values(porCli).filter(s=>s.size>1).length;
+  const taxa=orc.length?aprov.length/orc.length*100:0;
+  const gr=frotaGrupos(d.L);const top=gr[0];
+  const famRank={};d.L.forEach(x=>{const f=familia(getV(x.veiculoId).modelo);famRank[f]=(famRank[f]||0)+1});
+  const dica=top?`O grupo que mais aparece é <b>${esc(top.fam)} ${top.fx}</b>: ${top.n} veículo(s) e ${top.visitas} visita(s).${top.cats.length?' Serviços mais comuns: '+top.cats.slice(0,2).map(c=>esc(c[0])).join(' e ')+'.':''}${top.pecas.length?' Peças que mais saem: '+top.pecas.slice(0,3).map(p=>esc(p.nome)).join(', ')+'.':''} Vale oferecer revisão e pacotes para esse perfil.`:'';
+  return `<h2 style="margin-bottom:4px">Administrador</h2>
+  <p class="small mute" style="margin:0 0 10px">Este mês, ${hoje0.toLocaleDateString('pt-BR',{month:'long'})}.</p>
+  <div class="kpis3"><div class="kpi"><b>${brl(sAt.tot)}</b><span>Faturamento</span></div><div class="kpi"><b>${sAt.cobertura>0?brl(sAt.lucro):'-'}</b><span>${sAt.cobertura>0?'Lucro estimado':'Informe o custo das peças'}</span></div><div class="kpi"><b>${(()=>{const m=todos.filter(x=>mesStr(x.data)===mAt);return m.length?brl(sAt.tot/m.length):'-'})()}</b><span>Ticket médio</span></div></div>
+  ${var_===null?'':`<p class="small ${var_>=0?'up':'down'}" style="margin:0 0 10px">${var_>=0?'▲':'▼'} ${Math.abs(var_).toFixed(0)}% em relação ao mês passado (${brl(sAnt.tot)}).</p>`}
+  <div class="grid2"><div><label for="adm-base">Considerar serviços</label><select id="adm-base" data-ch="adm-base">${o('aut','Autorizados ou entregues',ui.adm.base)}${o('ent','Somente entregues',ui.adm.base)}${o('todos','Todos, inclusive orçamentos',ui.adm.base)}</select></div>
+  <div><label for="adm-per">Período dos detalhes</label><select id="adm-per" data-ch="adm-per">${o('tudo','Todo o histórico',ui.adm.per)}${o('30','Últimos 30 dias',ui.adm.per)}${o('90','Últimos 90 dias',ui.adm.per)}${o('365','Últimos 12 meses',ui.adm.per)}</select></div></div>
+  <details class="card" open style="margin-top:12px"><summary>Saúde da oficina</summary>
+  <div class="kpis"><div class="kpi"><b>${taxa.toFixed(0)}%</b><span>Orçamentos aprovados (${aprov.length} de ${orc.length})</span></div><div class="kpi"><b>${brl(parado)}</b><span>Dinheiro parado em orçamentos sem autorização</span></div>
+  <div class="kpi"><b>${nCli?(volt/nCli*100).toFixed(0):0}%</b><span>Clientes que voltaram (${volt} de ${nCli})</span></div><div class="kpi"><b>${pend.length}</b><span>Serviços com pendência ou feitos pela metade</span></div></div>
+  <p class="small mute" style="margin:6px 0 0">Mão de obra ${brl(d.moV)} · Peças cobradas ${brl(d.pecasV)} · Total ${brl(d.tot)} · ${n} serviço(s) · ${d.veic} veículo(s) no período.${d.cobertura>0?` Lucro estimado do período: <b>${brl(d.lucro)}</b> (custo informado em ${(d.cobertura*100).toFixed(0)}% do valor das peças).`:''}${d.semValor?` ${d.semValor} peça(s) sem valor ficaram fora dos totais.`:''}</p></details>
+  <details class="card" open><summary>Perfil da frota</summary>
+  <p class="small mute" style="margin:6px 0 0">Modelos e faixas de ano que mais entram na oficina, com o que mais dá problema. Serve para prospectar clientes desse perfil.</p>
+  ${dica?`<div class="ex" style="margin:10px 0">${dica}</div>`:''}
+  <h3 style="font-size:17px;margin:10px 0 0">Modelos que mais voltam</h3>${rankHtml(Object.entries(famRank).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([t,v])=>({t:esc(t),v})),r=>r.v+' visitas')}
+  <h3 style="font-size:17px;margin:14px 0 4px">Grupos por modelo e ano</h3>
+  ${gr.slice(0,8).map(g=>`<details class="hist"><summary><b>${esc(g.fam)} ${g.fx}</b> · ${g.n} veíc. · ${g.visitas} visitas · ${brl(g.receita)}</summary><div class="small" style="padding-top:6px"><b>Serviços:</b> ${g.cats.slice(0,3).map(c=>esc(c[0])+' ('+c[1]+')').join(', ')||'-'}<br><b>Peças:</b> ${g.pecas.slice(0,4).map(p=>esc(p.nome)+' ('+p.qtd+')').join(', ')||'-'}${g.crit.length?'<br><b>Pontos críticos:</b> '+g.crit.slice(0,3).map(c=>esc(c[0])).join(', '):''}</div></details>`).join('')||'<p class="small mute">Sem dados no período.</p>'}</details>
+  <details class="card"><summary>Peças mais trocadas</summary><p class="small mute" style="margin:6px 0 0">${d.nPecas} peças no período.</p>${rankHtml(d.pecasTop.slice(0,10).map(r=>({t:esc(r.nome),v:r.qtd,q:r.qtd,val:r.valor})),r=>r.q+' un · '+brl(r.val))}</details>
+  <details class="card"><summary>Serviços mais feitos</summary><p class="small mute" style="margin:6px 0 0">Agrupados pelo tipo, a partir da descrição e das peças.</p>${rankHtml(d.cats.slice(0,10).map(([t,v])=>({t:esc(t),v})),r=>r.v+' serv.')}</details>
+  <details class="card"><summary>Itens mais críticos nas inspeções</summary><p class="small mute" style="margin:6px 0 0">Vezes em que o componente foi marcado Crítico ou Atenção.</p>${rankHtml(d.crit.slice(0,10).map(([t,g])=>({t:esc(t),v:g.crit*3+g.aten,g})),r=>r.g.crit+' crít. · '+r.g.aten+' aten.')}</details>
+  <p class="noprint"><button class="btn sec" data-act="csv">Copiar dados de peças (CSV)</button> <button class="btn ghost" data-act="imprimir">Imprimir</button></p>`;
+}
+
+/* ---------- página do veículo ---------- */
+function viewVeiculo(){
+  const v=getV(ui.vid),c=getC(v.clienteId);
+  const L=ui.db.servicos.filter(x=>x.veiculoId===v.id).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  const fone=String(c.telefone||'').replace(/\D/g,'');const wa=fone?(fone.startsWith('55')?fone:'55'+fone):'';
+  const msg=`Olá ${String(c.nome||'').split(' ')[0]}! Aqui é da MS Car, sobre o seu ${v.modelo} (${v.placa}).`;
+  const pend=L.filter(x=>(x.pendencias||'').trim()).length;
+  const ult=L[0];
+  return `<p class="row noprint"><button class="btn ghost sm" data-act="voltar-v">Voltar</button></p>
+  <div class="printonly" style="margin-bottom:10px"><div style="max-width:260px">${LOGO}</div><h2 style="margin-top:8px">Histórico do veículo</h2></div>
+  <div class="card"><div class="row"><span class="plate">${esc(v.placa)}</span><span class="grow"><b>${esc(v.modelo)}</b> ${esc(v.ano||'')}${v.cor?' · '+esc(v.cor):''}<br><span class="small mute">${esc(c.nome)}${c.telefone?' · '+esc(c.telefone):''}${v.km?' · último km '+esc(v.km):''}</span></span></div>
+  <div class="row noprint" style="margin-top:12px">${wa?`<a class="btn" style="text-decoration:none" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp do cliente</a>`:'<span class="small mute">Sem telefone cadastrado.</span>'}
+  <button class="btn sec" data-act="imprimir">Imprimir</button><button class="btn sec" data-act="copiar" data-link="${esc(linkCliente(v))}">Copiar link do cliente</button><button class="btn ghost" data-act="novo-v" data-id="${v.id}">Novo serviço</button></div>
+  <div class="sum"><div style="background:var(--infobg);color:var(--blue)">${L.length}<small>Visitas</small></div><div style="background:var(--bg);color:var(--ink);font-size:18px;padding-top:14px">${ult?fdata(ult.data):'-'}<small>Última visita</small></div><div style="background:${pend?'var(--warnbg)':'var(--okbg)'};color:${pend?'var(--warn)':'var(--ok)'}">${pend}<small>Com pendência</small></div></div></div>
+  <h3 style="margin:18px 0 10px">Linha do tempo</h3>
+  ${L.length?`<ol class="tl">${L.map(x=>{const open=ui.vopen===x.id;const res={todo:'Cliente fez todo o serviço',parcial:'Fez só parte',nao:'Não fez'}[x.resultado]||'';
+    return `<li class="${open?'open':''}"><button class="tl-head" data-act="v-toggle" data-id="${x.id}" aria-expanded="${open}"><div class="row"><b class="grow">${fdata(x.data)}${x.km?' · '+esc(x.km)+' km':''}</b>${statusPill(statusEf(x))}</div>
+    <div class="small">${esc(x.descricao||'Serviço')}</div><div class="small mute">${total(x)?brl(total(x)):'Sem orçamento'}${x.autorizado?' · autorizado':''}${res?' · '+res:''}</div>${(x.pendencias||'').trim()?`<div class="small" style="color:var(--warn);margin-top:4px">Pendência: ${esc(x.pendencias)}</div>`:''}</button>
+    <div class="tl-detail ${open?'open':''}">${clientServico(x,false,true)}${x.retiradoPor?`<p class="small mute">Retirado por ${esc(x.retiradoPor)}</p>`:''}<p class="noprint" style="margin:10px 0 0"><button class="btn sec sm" data-act="abrir" data-id="${x.id}">Abrir serviço</button></p></div></li>`}).join('')}</ol>`:'<p class="mute">Nenhuma visita registrada.</p>'}`;
+}
+
+/* ---------- detalhe do serviço ---------- */
+function viewServico(){
+  const s=getS(ui.sid),v=getV(s.veiculoId),c=getC(v.clienteId);
+  const tabs=[['orc','Orçamento'],['insp','Inspeção'],['fotos','Fotos'],['env','Enviar']];
+  let body='';
+  if(ui.tab==='orc')body=tabOrc(s);else if(ui.tab==='insp')body=tabInsp(s);else if(ui.tab==='fotos')body=tabFotos(s);else body=tabEnviar(s,v,c);
+  return `<p class="row"><button class="btn ghost sm" data-act="voltar">Voltar</button><button class="btn ghost sm" data-act="abrir-v" data-id="${v.id}">Página do veículo</button></p>
+  <div class="card"><div class="row"><span class="plate">${esc(v.placa)}</span><span class="grow"><b>${esc(v.modelo)}</b> ${esc(v.ano||'')}${v.cor?' · '+esc(v.cor):''}<br><span class="small mute">${esc(c.nome)} · entrada ${fdata(s.data)}${s.km?' · '+esc(s.km)+' km':''}</span></span></div>
+  ${s.descricao?`<p class="small" style="margin:8px 0 0">${esc(s.descricao)}</p>`:''}
+  ${stepsHtml(s,true)}${s.entregueEm?`<p class="small" style="color:var(--ok);margin:0">Entregue em ${fdata(s.entregueEm)}${s.retiradoPor?' · retirado por '+esc(s.retiradoPor):''}</p>`:''}</div>
+  <div class="tabs" role="tablist">${tabs.map(([k,t])=>`<button class="tab" role="tab" aria-selected="${ui.tab===k}" data-act="tab" data-v="${k}">${t}</button>`).join('')}</div>${body}`;
+}
+function tabOrc(s){
+  const pc=s.pecas||[];
+  return `<div class="voice"><b>Ditar peças e mão de obra</b><p class="small mute" style="margin:2px 0 8px">Diga as peças e, no fim, a mão de obra. Exemplo: "amortecedor dianteiro kit completo, par de amortecedor traseiro kit completo, rolamento de roda traseiro com ABS, acrescentar mais 450 reais de mão de obra". Os valores das peças você preenche na tabela.</p>
+  <textarea id="otxt" placeholder="Fale ou digite aqui" aria-label="Texto ditado do orçamento">${esc(ui.orcText||'')}</textarea>
+  <div class="row" style="margin-top:8px"><button class="btn sec" data-act="mic-orc" id="micbtn">Falar</button><button class="btn" data-act="interpretar-orc">Interpretar</button><span class="small mute grow" id="vstat"></span></div></div>
+  <div class="card"><h3>Peças</h3>
+  ${pc.map((p,i)=>`<div class="row" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)"><input type="text" style="flex:1 1 100%" value="${esc(p.nome)}" data-ch="peca-nome" data-i="${i}" aria-label="Peça ${i+1}"><input type="number" inputmode="decimal" style="width:80px" value="${esc(p.qtd)}" data-ch="peca-qtd" data-i="${i}" aria-label="Quantidade"><input type="text" inputmode="decimal" style="flex:1;min-width:80px" value="${esc(p.valor)}" placeholder="Valor" data-ch="peca-valor" data-i="${i}" aria-label="Valor unitário cobrado"><input type="text" inputmode="decimal" style="flex:1;min-width:80px" value="${esc(p.custo||'')}" placeholder="Custo" data-ch="peca-custo" data-i="${i}" aria-label="Custo pago ao fornecedor (opcional)"><button class="btn danger sm" data-act="peca-del" data-i="${i}" aria-label="Remover peça ${i+1}">X</button></div>`).join('')||'<p class="mute small">Nenhuma peça lançada.</p>'}
+  <p class="small mute" style="margin:0 0 8px">Valor é o que você cobra. Custo é o que pagou ao fornecedor (opcional, serve para calcular o lucro).</p><button class="btn sec sm" data-act="peca-add">Adicionar peça</button>
+  <div class="grid2"><div><label for="mo">Mão de obra (R$)</label><input id="mo" type="text" inputmode="decimal" value="${esc(s.maoDeObra||'')}" data-ch="mo"></div><div><label for="gar">Garantia</label><input id="gar" type="text" value="${esc(s.garantia||'')}" data-ch="gar" placeholder="Ex.: 90 dias"></div></div>
+  ${pc.some(p=>!num(p.valor))?'<p class="small" style="color:var(--warn);margin:10px 0 0">Há peça sem valor. Preencha para fechar o total.</p>':''}<p class="row" style="justify-content:space-between;margin:14px 0 0"><span>Peças ${brl(pecasTotal(s))}</span><span class="total">Total ${brl(total(s))}</span></p></div>
+  <div class="card"><h3>Autorização</h3>
+  ${s.autorizado?`<p>Cliente autorizou em <b>${fdh(s.autorizado)}</b>.</p><button class="btn ghost sm" data-act="desautorizar">Desfazer autorização</button>`:`<p class="mute small">Depois da conversa no WhatsApp, registre aqui a autorização do cliente.</p><button class="btn" data-act="autorizar">Cliente autorizou</button>`}
+  <label for="obs">Observações para o cliente</label><textarea id="obs" data-ch="obs">${esc(s.obs||'')}</textarea></div>
+  <div class="card"><h3>Prazo e resultado</h3>
+  <label for="prev">Previsão de entrega (o cliente vê)</label><input id="prev" type="date" value="${esc(s.previsao||'')}" data-ch="prev">
+  <label for="res">O cliente fez o serviço?</label><select id="res" data-ch="res"><option value="">Ainda não definido</option><option value="todo" ${s.resultado==='todo'?'selected':''}>Fez todo o serviço</option><option value="parcial" ${s.resultado==='parcial'?'selected':''}>Fez só parte</option><option value="nao" ${s.resultado==='nao'?'selected':''}>Não fez / não aprovou</option></select>
+  <label for="pend">Pendências (ficou para depois, só a oficina vê)</label><textarea id="pend" data-ch="pend">${esc(s.pendencias||'')}</textarea></div>`;
+}
+function tabInsp(s){
+  const ins=s.inspecao||{};const r=resumoInsp(s);
+  const filled=Object.keys(ins).length;
+  const head=`<div class="voice"><b>Ditar a inspeção</b><p class="small mute" style="margin:2px 0 8px">Diga o item e a condição, por exemplo: "pastilhas crítico desgaste avançado, próximo, fluido de freio atenção". Diga "próximo" entre os itens.</p>
+  <textarea id="vtxt" placeholder="Fale ou digite aqui" aria-label="Texto ditado">${esc(ui.voiceText)}</textarea>
+  <div class="row" style="margin-top:8px"><button class="btn sec" data-act="mic" id="micbtn">Falar</button><button class="btn" data-act="interpretar">Interpretar</button><span class="small mute grow" id="vstat"></span></div></div>
+  <div class="sum"><div style="background:var(--okbg);color:var(--ok)">${r.conf}<small>Conforme</small></div><div style="background:var(--warnbg);color:var(--warn)">${r.aten}<small>Atenção</small></div><div style="background:var(--badbg);color:var(--bad)">${r.crit}<small>Crítico</small></div><div style="background:var(--bg);color:var(--mute)">${COMP.length-filled}<small>Sem registro</small></div></div>`;
+  const sist=SIS.map((nome,si)=>{
+    const L=COMP.filter(c=>c.sis===si).sort((a,b)=>b.npr-a.npr);
+    const done=L.filter(c=>ins[c.id]).length,crit=L.filter(c=>ins[c.id]&&ins[c.id].c==='crit').length,aten=L.filter(c=>ins[c.id]&&ins[c.id].c==='aten').length;
+    const open=ui.open===si;
+    return `<div class="sis"><button data-act="sis" data-v="${si}" aria-expanded="${open}"><h3>${nome}</h3>${crit?`<span class="pill" style="background:var(--badbg);color:var(--bad)">${crit} crítico${crit>1?'s':''}</span>`:''}${aten?`<span class="pill" style="background:var(--warnbg);color:var(--warn)">${aten} atenção</span>`:''}<span class="small mute">${done}/${L.length}</span></button>
+    <div style="padding:0 14px 8px"><div class="bar"><i style="width:${done/L.length*100}%"></i></div></div>
+    ${open?`<div style="padding:4px 14px 10px"><button class="btn ghost sm" data-act="todos-ok" data-v="${si}">Marcar sem registro como conforme</button></div>`+L.map(c=>compHtml(c,ins[c.id])).join(''):''}</div>`}).join('');
+  return head+sist;
+}
+function compHtml(c,x){
+  x=x||{};
+  return `<div class="comp"><div class="row"><span class="nm grow">${esc(c.nome)}</span>${c.classe==='Alta'?'<span class="chip alta">Alta</span>':''}<span class="chip">NPR ${c.npr}</span></div>
+  <div class="small mute">${esc(c.sub)}${c.met?' · '+esc(c.met.split('(')[0].trim()):''}</div>
+  <div class="cond">${['conf','aten','crit'].map(k=>`<button class="${k} ${x.c===k?'on':''}" data-act="cond" data-id="${c.id}" data-v="${k}" aria-pressed="${x.c===k}">${COND[k]}</button>`).join('')}</div>
+  ${x.c?`<input type="text" style="margin-top:8px" placeholder="Observação (opcional)" value="${esc(x.o||'')}" data-ch="iobs" data-id="${c.id}" aria-label="Observação de ${esc(c.nome)}">`:''}</div>`;
+}
+function tabFotos(s){
+  return `<div class="card"><h3>Fotos do serviço</h3>
+  <label class="btn sec" style="display:inline-block;cursor:pointer" for="foto">Tirar ou escolher fotos</label>
+  <input id="foto" type="file" accept="image/*" multiple capture="environment" style="position:absolute;left:-9999px">
+  <p class="small mute">As fotos são reduzidas antes de enviar para economizar espaço.</p>
+  <div class="photos">${(s.fotos||[]).map((f,i)=>`<figure><img src="${esc(f.url)}" alt="${esc(f.legenda||'Foto '+(i+1))}" referrerpolicy="no-referrer"><figcaption><input type="text" value="${esc(f.legenda||'')}" placeholder="Legenda" data-ch="foto-leg" data-i="${i}" aria-label="Legenda da foto ${i+1}" style="min-height:36px;padding:6px 8px"><button class="btn danger sm" style="margin-top:6px" data-act="foto-del" data-i="${i}">Remover</button></figcaption></figure>`).join('')||'<p class="mute small">Nenhuma foto ainda.</p>'}</div></div>`;
+}
+function msgWhats(s,v,c){return `Olá ${String(c.nome||'').split(' ')[0]}! Aqui é da MS Car. Você pode acompanhar o serviço do seu ${v.modelo} (${v.placa}) por este link: ${linkCliente(v)}`}
+function tabEnviar(s,v,c){
+  const fone=String(c.telefone||'').replace(/\D/g,'');const wa=fone?(fone.startsWith('55')?fone:'55'+fone):'';
+  const podeMail=!!(c.email&&c.consentimento);
+  return `<div class="card"><h3>Link do cliente</h3><p class="small mute">Só visualização. O cliente vê o status, o orçamento, as fotos e o histórico deste veículo.</p>
+  <input type="text" readonly value="${esc(linkCliente(v))}" aria-label="Link do cliente" onclick="this.select()">
+  <div class="row" style="margin-top:10px"><button class="btn sec" data-act="copiar" data-link="${esc(linkCliente(v))}">Copiar link</button>
+  ${wa?`<a class="btn" style="text-decoration:none" href="https://wa.me/${wa}?text=${encodeURIComponent(msgWhats(s,v,c))}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>`:'<span class="small mute">Cadastre o telefone do cliente para enviar pelo WhatsApp.</span>'}</div>
+  <p class="small mute" style="margin:10px 0 0">Mensagem: ${esc(msgWhats(s,v,c))}</p>
+  <p class="small"><a href="#c-${esc(v.token)}" data-act="ver-cliente" data-token="${esc(v.token)}">Ver como o cliente vê</a></p></div>
+  <div class="card"><h3>Relatório final por e-mail</h3>
+  <p class="small mute">Inclui serviço executado, mão de obra, peças com valores e garantia. Destino: ${esc(c.email||'sem e-mail cadastrado')}.</p>
+  <label class="row" style="color:var(--ink);gap:8px;align-items:flex-start"><input type="checkbox" data-ch="emailAut" ${s.emailAutorizado?'checked':''} ${podeMail?'':'disabled'} style="margin-top:4px"><span>Autorizado a enviar este relatório por e-mail${c.consentimento?'':' (falta o consentimento do cliente no cadastro)'}</span></label>
+  <label class="row" style="color:var(--ink);gap:8px;align-items:flex-start"><input type="checkbox" data-ch="emailAuto" ${s.emailAuto?'checked':''} ${podeMail&&s.emailAutorizado?'':'disabled'} style="margin-top:4px"><span>Enviar automaticamente ao marcar como entregue</span></label>
+  <div class="row" style="margin-top:12px"><button class="btn sec" data-act="email" ${podeMail&&s.emailAutorizado?'':'disabled'}>Enviar agora</button></div>
+  ${s.emailEnviadoEm?`<p class="small" style="color:var(--ok)">Último envio em ${fdh(s.emailEnviadoEm)}.</p>`:''}</div>
+  <div class="card"><h3>Entrega</h3>${s.entregueEm?`<p>Entregue em <b>${fdata(s.entregueEm)}</b>.<br>Retirado por: <b>${esc(s.retiradoPor||'não informado')}</b></p><button class="btn ghost sm" data-act="desentregar">Reabrir serviço</button>`:`<p class="small mute">Quando o carro estiver liberado, marque <b>Pronto para retirada</b> na linha de status. Na retirada, registre quem levou o veículo e confirme a entrega.</p>
+  <label for="ret-tipo">Quem retirou</label><select id="ret-tipo" data-ch="ret-tipo"><option value="dono" ${ui.retTipo!=='outro'?'selected':''}>O próprio dono (${esc(c.nome||'')})</option><option value="outro" ${ui.retTipo==='outro'?'selected':''}>Outra pessoa</option></select>
+  ${ui.retTipo==='outro'?'<label for="ret-nome">Nome de quem retirou</label><input id="ret-nome" type="text" autocomplete="off" placeholder="Ex.: Fulano, irmão do cliente">':''}
+  <p style="margin-top:12px"><button class="btn" data-act="entregar">Confirmar entrega</button></p><p class="small mute" style="margin:0">${s.emailAuto?'O relatório sai por e-mail ao confirmar.':'Ao confirmar, o serviço entra no histórico do veículo.'}</p>`}</div>`;
+}
+async function enviarEmail(s){
+  const r=await call('email',{servicoId:s.id,siteUrl:CONFIG.SITE_URL||(location.origin+location.pathname),achados:achados(s)});
+  if(r.ok){s.emailEnviadoEm=agora();await save('Servicos',s);toast(r.simulado?'E-mail simulado (modo demonstração).':'E-mail enviado.')}else toast(r.erro||'Não foi possível enviar.');
+  render();
+}
+
+/* ---------- visão do cliente ---------- */
+async function loadClient(tk){
+  ui.view='client';ui.client={loading:true};render();
+  const r=await call('client',{token:tk});ui.client=r;render();
+}
+function renderClient(){
+  const d=ui.client||{};
+  const bar=topbar(ui.fromAdmin?'<button class="btn ghost" data-act="sair-cliente">Voltar ao painel</button>':'');
+  if(d.loading){root.innerHTML=bar+'<main class="wrap"><p class="mute">Carregando...</p></main>';return}
+  if(!d.ok){root.innerHTML=bar+`<main class="wrap"><div class="card"><h2>Link não encontrado</h2><p class="mute">${esc(d.erro||'Peça um novo link à oficina.')}</p></div></main>`;return}
+  const L=[...d.servicos].sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  const atual=L.find(s=>!s.entregueEm)||L[0];
+  const hist=L.filter(s=>s!==atual);
+  root.innerHTML=bar+`<main class="wrap">${ui.fromAdmin?'<div class="banner">Visão do cliente: somente leitura.</div>':''}
+  <div class="hero"><p style="margin:0;opacity:.85">Olá, ${esc(d.cliente.nome)}</p><h2>${esc(d.veiculo.modelo)}</h2><p style="margin:6px 0 0"><span class="plate">${esc(d.veiculo.placa)}</span> <span style="opacity:.85">${esc(d.veiculo.ano||'')}${d.veiculo.cor?' · '+esc(d.veiculo.cor):''}</span></p></div>
+  ${atual?clientServico(atual,true):'<div class="card"><p class="mute">Nenhum serviço registrado para este veículo.</p></div>'}
+  ${hist.length?`<div class="card"><h3>Histórico do veículo</h3>${hist.map(s=>`<details class="hist"><summary><b>${fdata(s.data)}</b> · ${esc(s.descricao||'Serviço')} · ${brl(total(s))}</summary><div style="padding-top:8px">${clientServico(s,false,true)}</div></details>`).join('')}</div>`:''}
+  <p class="small mute" style="text-align:center">MS Car · Oficina de manutenção mecânica automotiva${CONFIG.FONE_OFICINA?' · '+esc(CONFIG.FONE_OFICINA):''}<br>Esta página é somente para consulta.</p></main>`;
+}
+function clientServico(s,destaque,compacto){
+  const r=resumoInsp(s),A=achados(s);
+  const status=stepsHtml(s,false)+(!s.entregueEm&&s.previsao?`<p class="small" style="margin:0">Previsão de entrega: <b>${fdata(s.previsao)}</b></p>`:'')+(s.entregueEm?`<p class="small" style="color:var(--ok);font-weight:600;margin:0">Entregue em ${fdata(s.entregueEm)}${s.retiradoPor?' · retirado por '+esc(s.retiradoPor):''}</p>`:'');
+  return `${compacto?'':`<div class="card"><h3>Andamento do serviço</h3><p class="mute small" style="margin:0">${esc(s.descricao||'')}</p>${status}</div>`}
+  ${compacto?status:''}
+  <div class="${compacto?'':'card'}">${compacto?'':'<h3>Orçamento</h3>'}${orcamentoHtml(s)}${s.obs?`<p class="small" style="margin-top:8px"><b>Recado da oficina:</b> ${esc(s.obs)}</p>`:''}</div>
+  ${(r.conf+r.aten+r.crit)?`<div class="${compacto?'':'card'}">${compacto?'':'<h3>Inspeção</h3>'}<div class="sum"><div style="background:var(--okbg);color:var(--ok)">${r.conf}<small>Conforme</small></div><div style="background:var(--warnbg);color:var(--warn)">${r.aten}<small>Atenção</small></div><div style="background:var(--badbg);color:var(--bad)">${r.crit}<small>Crítico</small></div></div>
+  ${A.map(a=>`<p class="small" style="margin:6px 0"><span class="pill" style="background:var(--${a.c==='crit'?'badbg':'warnbg'});color:var(--${a.c==='crit'?'bad':'warn'})">${COND[a.c]}</span> <b>${esc(a.nome)}</b> <span class="mute">(${esc(a.sistema)})</span>${a.o?'<br>'+esc(a.o):''}</p>`).join('')}</div>`:''}
+  ${(s.fotos||[]).length?`<div class="${compacto?'':'card'}">${compacto?'':'<h3>Fotos</h3>'}<div class="photos">${s.fotos.map((f,i)=>`<figure><img src="${esc(f.url)}" alt="${esc(f.legenda||'Foto '+(i+1))}" loading="lazy" referrerpolicy="no-referrer">${f.legenda?`<figcaption>${esc(f.legenda)}</figcaption>`:''}</figure>`).join('')}</div></div>`:''}`;
+}
+
+/* ---------- eventos ---------- */
+let rec=null;
+function sizeImg(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.75))};img.onerror=rej;img.src=u})}
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act,v=el.dataset.v,s=ui.sid?getS(ui.sid):null;
+  if(a==='login')return doLogin();
+  if(a==='logout'){PIN='';ui.view='login';ui.sid=null;return render()}
+  if(a==='csv'){const d=admDados();const rows=[['Peça','Quantidade','Valor total (R$)','Serviços']].concat(d.pecasTop.map(r=>[r.nome,r.qtd,r.valor.toFixed(2).replace('.',','),r.serv]));const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n');try{await navigator.clipboard.writeText(csv);toast('Dados copiados. Cole em uma planilha.')}catch(x){toast('Não consegui copiar neste ambiente.')}return}
+  if(a==='nav'){ui.nav=v;ui.sid=null;ui.vid=null;ui.backV=null;if(v==='novo')ui.cadastro=null;return render()}
+  if(a==='filtro'){ui.filtro=v;return render()}
+  if(a==='abrir'){ui.backV=ui.vid||null;ui.vid=null;ui.sid=el.dataset.id;ui.tab='orc';return render()}
+  if(a==='voltar'){ui.sid=null;if(ui.backV){ui.vid=ui.backV;ui.backV=null}return render()}
+  if(a==='abrir-v'){ui.vid=el.dataset.id;ui.sid=null;ui.backV=null;ui.vopen=null;return render()}
+  if(a==='voltar-v'){ui.vid=null;return render()}
+  if(a==='v-toggle'){ui.vopen=ui.vopen===el.dataset.id?null:el.dataset.id;return render()}
+  if(a==='imprimir'){try{window.print()}catch(x){}return toast('Se a impressão não abrir, abra o site no navegador e use Ctrl+P.')}
+  if(a==='novo-v'){const vv=getV(el.dataset.id);ui.cadastro={clienteId:vv.clienteId,veiculoId:vv.id,novoCliente:false,novoVeiculo:false};ui.vid=null;ui.nav='novo';return render()}
+  if(a==='criar')return criarServico();
+  if(a==='copiar'){try{await navigator.clipboard.writeText(el.dataset.link);toast('Link copiado.')}catch(x){toast('Copie o link manualmente.')}return}
+  if(a==='ver-cliente'){e.preventDefault();ui.fromAdmin=true;return loadClient(el.dataset.token)}
+  if(a==='sair-cliente'){ui.fromAdmin=false;ui.view='admin';try{history.replaceState(null,'',location.pathname)}catch(x){}return render()}
+  if(!s&&!['assist','mic-ass','ass-back','ass-interp','voice-cancel'].includes(a))return;
+  if(a==='tab'){ui.tab=v;return render()}
+  if(a==='status'){if(v==='entregue'){if(!s.entregueEm){ui.tab='env';render();toast('Informe quem retirou e confirme a entrega.');return}return}if(s.entregueEm){s.entregueEm='';s.retiradoPor=''}s.status=v;await save('Servicos',s);return render()}
+  if(a==='peca-add'){(s.pecas=s.pecas||[]).push({nome:'',qtd:1,valor:''});await save('Servicos',s);return render()}
+  if(a==='peca-del'){s.pecas.splice(+el.dataset.i,1);await save('Servicos',s);return render()}
+  if(a==='autorizar'){s.autorizado=agora();if(s.status==='aprovacao'||s.status==='recebido')s.status='execucao';await save('Servicos',s);toast('Autorização registrada.');return render()}
+  if(a==='desautorizar'){s.autorizado='';await save('Servicos',s);return render()}
+  if(a==='sis'){ui.open=ui.open===+v?null:+v;return render()}
+  if(a==='cond'){const id=el.dataset.id;s.inspecao=s.inspecao||{};if(s.inspecao[id]&&s.inspecao[id].c===v)delete s.inspecao[id];else s.inspecao[id]={c:v,o:(s.inspecao[id]||{}).o||''};await save('Servicos',s);return render()}
+  if(a==='todos-ok'){s.inspecao=s.inspecao||{};COMP.filter(c=>c.sis===+v&&!s.inspecao[c.id]).forEach(c=>s.inspecao[c.id]={c:'conf',o:''});await save('Servicos',s);return render()}
+  if(a==='foto-del'){s.fotos.splice(+el.dataset.i,1);await save('Servicos',s);return render()}
+  if(a==='email')return enviarEmail(s);
+  if(a==='entregar'){const tipo=$('#ret-tipo')?$('#ret-tipo').value:'dono';const c0=getC(getV(s.veiculoId).clienteId);let quem;if(tipo==='outro'){quem=($('#ret-nome').value||'').trim();if(!quem)return toast('Informe o nome de quem retirou.')}else quem='Próprio dono ('+(c0.nome||'cliente')+')';s.entregueEm=hoje();s.status='entregue';s.retiradoPor=quem;ui.retTipo='dono';await save('Servicos',s);if(s.emailAuto&&s.emailAutorizado)await enviarEmail(s);toast('Entrega registrada e arquivada no histórico.');return render()}
+  if(a==='desentregar'){s.entregueEm='';s.retiradoPor='';s.status='pronto';await save('Servicos',s);return render()}
+  if(a==='interpretar'){
+    ui.voiceText=$('#vtxt').value;const r=interpretar(ui.voiceText,ui.open);
+    if(!r.length)return toast('Nada para interpretar.');
+    ui.voice=r;return showVoice();
+  }
+  if(a==='assist')return openAssist();
+  if(a==='mic-ass')return toggleMic('ass');
+  if(a==='ass-back'){$('#sheet')&&$('#sheet').remove();return openAssist()}
+  if(a==='ass-interp'){
+    ui.assText=$('#atxt').value;if(rec){try{rec.stop()}catch(x){}}
+    const c=assistCtx();
+    if(c.tipo==='busca'){let t=ui.assText.replace(/\b(abrir|buscar|procurar|achar|ve[ií]culo|carro|placa|do|da|de|cliente)\b/gi,' ').replace(/\s+/g,' ').trim();const pl=t.replace(/[\s\-]/g,'');if(/^[A-Za-z]{3}\d[A-Za-z0-9]\d{2}$/.test(pl))t=pl.toUpperCase();ui.assText='';$('#sheet')&&$('#sheet').remove();if(ui.nav==='clientes'){ui.qc=t}else ui.q=t;ui.nav=ui.nav;render();const ach=ui.db.veiculos.filter(v=>nq(v.placa).includes(nq(t))&&nq(t).length>=5);if(ach.length===1){ui.vid=ach[0].id;ui.vopen=null;render()}return toast('Busca: '+t)}
+    if(c.tipo==='novo'){const o=interpretarVeiculo(ui.assText);if(!Object.keys(o).length)return toast('Não entendi. Diga placa, modelo, ano, cor e o problema.');
+      snapshotNovo();const f=ui.cadastro;f.pre=Object.assign(f.pre||{},o);
+      if(o.nome){const ex=ui.db.clientes.find(x=>norm(x.nome)===norm(o.nome));if(ex){f.clienteId=ex.id;f.novoCliente=false;f.novoVeiculo=true}else{f.novoCliente=true;f.clienteId=''}}
+      else if(!f.clienteId&&!f.novoCliente)f.novoCliente=true;
+      else if(f.clienteId&&!f.novoCliente&&(o.placa||o.modelo))f.novoVeiculo=true;
+      ui.assText='';$('#sheet')&&$('#sheet').remove();render();return toast('Campos preenchidos. Confira e toque em Abrir serviço.')}
+    const L=interpretarGeral(ui.assText);if(!L.length)return toast('Não entendi. Tente de novo.');
+    ui.assPrev=L;return showAssPrev(c,L);
+  }
+  if(a==='ass-apply'){
+    const sv=getS(ui.sid);const marc=ui.assPrev.map((x,i)=>$('#ak'+i)&&$('#ak'+i).checked);
+    const r=aplicarGeral(sv,ui.assPrev,marc);ui.assPrev=null;ui.assText='';$('#sheet')&&$('#sheet').remove();
+    await save('Servicos',sv);if(r.irEnviar){ui.tab='env'}render();
+    if(r.irWa){const vv=getV(sv.veiculoId),cc=getC(vv.clienteId);const fo=String(cc.telefone||'').replace(/\D/g,'');if(fo){const aa=document.createElement('a');aa.href='https://wa.me/'+(fo.startsWith('55')?fo:'55'+fo)+'?text='+encodeURIComponent(msgWhats(sv,vv,cc));aa.target='_blank';aa.rel='noopener';document.body.appendChild(aa);aa.click();aa.remove()}else toast('Cadastre o telefone do cliente.')}
+    return toast(r.n+' alteração(ões) aplicada(s).'+(r.irEnviar?' Para entregar, informe quem retirou.':''));
+  }
+  if(a==='mic')return toggleMic('insp');
+  if(a==='mic-orc')return toggleMic('orc');
+  if(a==='interpretar-orc'){ui.orcText=$('#otxt').value;const r=interpretarOrc(ui.orcText);if(!r.pecas.length&&!r.mo)return toast('Não entendi nenhuma peça. Tente de novo.');ui.orcPrev=r;return showOrc()}
+  if(a==='orc-apply'){const r=ui.orcPrev;let n=0;(s.pecas=s.pecas||[]);r.pecas.forEach((x,i)=>{if($('#ok'+i)&&$('#ok'+i).checked){s.pecas.push(x);n++}});
+    if(r.mo&&$('#okmo')&&$('#okmo').checked){s.maoDeObra=r.mo.soma?num(s.maoDeObra)+r.mo.valor:r.mo.valor}
+    ui.orcPrev=null;ui.orcText='';$('#sheet')&&$('#sheet').remove();await save('Servicos',s);toast(n+' peça(s) lançada(s).'+(r.mo?' Mão de obra atualizada.':''));return render()}
+  if(a==='voice-apply'){
+    s.inspecao=s.inspecao||{};let n=0;
+    ui.voice.forEach((x,i)=>{if(x.id&&x.c&&$('#vk'+i)&&$('#vk'+i).checked){s.inspecao[x.id]={c:x.c,o:x.o||''};n++}});
+    ui.voice=null;ui.voiceText='';$('#sheet')&&$('#sheet').remove();await save('Servicos',s);toast(n+' item(ns) registrado(s).');return render();
+  }
+  if(a==='voice-cancel'){if(rec){try{rec.stop()}catch(x){}}ui.voice=null;ui.orcPrev=null;$('#sheet')&&$('#sheet').remove();return}
+});
+function showVoice(){
+  const L=ui.voice;
+  const html=`<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Itens entendidos"><div><h3 style="margin-bottom:8px">Itens entendidos</h3><p class="small mute">Confira antes de aplicar. Marque só o que estiver certo.</p>
+  ${L.map((x,i)=>{const c=x.id?COMP_BY_ID[x.id]:null;const ok=c&&x.c;return `<label class="row" style="flex-wrap:nowrap;color:var(--ink);align-items:flex-start;gap:8px;border-top:1px solid var(--line);padding:8px 0"><input type="checkbox" id="vk${i}" ${ok?'checked':'disabled'} style="margin-top:4px"><span class="small"><b>${c?esc(c.nome)+' ('+SIS[c.sis]+')':'Item não reconhecido'}</b> ${x.c?`<span class="pill" style="background:var(--${x.c==='crit'?'badbg':x.c==='aten'?'warnbg':'okbg'});color:var(--${x.c==='crit'?'bad':x.c==='aten'?'warn':'ok'})">${COND[x.c]}</span>`:'<span class="pill" style="background:var(--bg)">sem condição</span>'}<br><span class="mute">"${esc(x.clause)}"</span>${x.o?'<br>Obs.: '+esc(x.o):''}</span></label>`}).join('')}
+  <div class="row" style="margin-top:12px"><button class="btn" data-act="voice-apply">Aplicar</button><button class="btn ghost" data-act="voice-cancel">Cancelar</button></div></div></div>`;
+  document.body.insertAdjacentHTML('beforeend',html);
+}
+function toggleMic(alvo){
+  const ta=alvo==='orc'?'#otxt':alvo==='ass'?'#atxt':'#vtxt';const key=alvo==='orc'?'orcText':alvo==='ass'?'assText':'voiceText';
+  const bid=alvo==='ass'?'#amic':'#micbtn',sid=alvo==='ass'?'#astat':'#vstat';
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const st=$(sid);
+  if(!st)return;
+  if(!SR){st.textContent='O ditado funciona no Chrome do celular, no site publicado. Aqui, digite.';return}
+  if(rec){rec.stop();return}
+  try{
+    rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=false;
+    rec.onresult=ev=>{let t='';for(let i=ev.resultIndex;i<ev.results.length;i++)if(ev.results[i].isFinal)t+=ev.results[i][0].transcript+' ';const el=$(ta);if(el){el.value=(el.value+' '+t).trim();ui[key]=el.value}};
+    rec.onend=()=>{rec=null;const bt=$(bid);if(bt)bt.textContent='Falar';const s2=$(sid);if(s2)s2.textContent=''};
+    rec.onerror=()=>{const s2=$(sid);if(s2)s2.textContent='Não consegui ouvir. Verifique a permissão do microfone.'};
+    rec.start();$(bid).textContent='Parar';st.textContent='Ouvindo...';
+  }catch(x){rec=null;st.textContent='Não foi possível iniciar o microfone.'}
+}
+function assistCtx(){
+  if(ui.sid){const s=getS(ui.sid),v=getV(s.veiculoId);return{tipo:'servico',titulo:'Serviço '+v.placa+' · '+v.modelo,ex:['"Eu quero alterar o orçamento: amortecedor dianteiro kit completo, rolamento de roda traseiro com ABS. Acrescentar mais 450 reais de mão de obra."','"Pastilhas de freio crítico desgaste avançado, fluido de freio atenção."','"Garantia 90 dias. Status pronto para retirada. Cliente autorizou."']}}
+  if(ui.nav==='novo')return{tipo:'novo',titulo:'Novo serviço',ex:['"Cliente João Silva, placa ABC1D23, modelo Gol 1.0, ano 2015, cor prata, km 98000, problema barulho na suspensão dianteira."']};
+  if(!ui.sid&&!ui.vid&&(ui.nav==='servicos'||ui.nav==='clientes'))return{tipo:'busca',titulo:'Buscar veículo ou cliente',ex:['"Placa A B C 1 D 2 3"','"Onix do Carlos"']};
+  return{tipo:'nenhum',titulo:'Falar',ex:[]};
+}
+function openAssist(){
+  const c=assistCtx();
+  if(c.tipo==='nenhum'){toast('Abra um serviço, ou "Novo serviço", para usar a voz.');return}
+  document.body.insertAdjacentHTML('beforeend',`<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Falar com o app"><div id="sbody">
+  <h3 style="margin-bottom:4px">${esc(c.titulo)}</h3><p class="small mute" style="margin:0 0 6px">Fale o que quer alterar. Eu separo por orçamento, inspeção, status e observações, e mostro antes de aplicar.</p>
+  ${c.ex.map(e=>`<div class="ex">${esc(e)}</div>`).join('')}
+  <textarea id="atxt" placeholder="Fale ou digite aqui" aria-label="Texto falado">${esc(ui.assText||'')}</textarea>
+  <div class="row" style="margin-top:10px"><button class="btn sec" data-act="mic-ass" id="amic">Falar</button><button class="btn" data-act="ass-interp">Interpretar</button><button class="btn ghost" data-act="voice-cancel">Fechar</button></div><p class="small mute" id="astat" style="margin:8px 0 0"></p></div></div>`);
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR)setTimeout(()=>toggleMic('ass'),250);
+}
+function showAssPrev(c,L){
+  const b=$('#sbody');if(!b)return;
+  b.innerHTML=`<h3 style="margin-bottom:6px">Confira antes de aplicar</h3><p class="small mute">Desmarque o que estiver errado.</p>`+
+  L.map((x,i)=>`<label class="row" style="flex-wrap:nowrap;color:var(--ink);align-items:flex-start;gap:8px;border-top:1px solid var(--line);padding:8px 0"><input type="checkbox" id="ak${i}" ${x.k==='nao'?'disabled':'checked'} style="margin-top:4px"><span class="small grow ${x.k==='nao'?'mute':''}">${esc(x.txt)}</span></label>`).join('')+
+  `<div class="row" style="margin-top:12px"><button class="btn" data-act="ass-apply">Aplicar</button><button class="btn ghost" data-act="ass-back">Voltar</button></div>`;
+}
+function showOrc(){
+  const r=ui.orcPrev;
+  const html=`<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Itens entendidos"><div><h3 style="margin-bottom:8px">Itens entendidos</h3><p class="small mute">Confira antes de aplicar. Desmarque o que estiver errado.</p>
+  ${r.pecas.map((x,i)=>`<label class="row" style="flex-wrap:nowrap;color:var(--ink);align-items:flex-start;gap:8px;border-top:1px solid var(--line);padding:8px 0"><input type="checkbox" id="ok${i}" checked style="margin-top:4px"><span class="small"><b>${esc(x.nome)}</b>${x.valor?' · '+brl(num(x.valor)):' · <span class="mute">valor a preencher</span>'}</span></label>`).join('')||'<p class="small mute">Nenhuma peça reconhecida.</p>'}
+  ${r.mo?`<label class="row" style="flex-wrap:nowrap;color:var(--ink);align-items:flex-start;gap:8px;border-top:1px solid var(--line);padding:8px 0"><input type="checkbox" id="okmo" checked style="margin-top:4px"><span class="small"><b>Mão de obra</b> · ${r.mo.soma?'somar ':'definir '}${brl(r.mo.valor)}</span></label>`:''}
+  <div class="row" style="margin-top:12px"><button class="btn" data-act="orc-apply">Aplicar</button><button class="btn ghost" data-act="voice-cancel">Cancelar</button></div></div></div>`;
+  document.body.insertAdjacentHTML('beforeend',html);
+}
+document.addEventListener('change',async e=>{
+  const el=e.target;const k=el.dataset&&el.dataset.ch;
+  if(el.id==='foto'){
+    const s=getS(ui.sid);if(!s)return;
+    for(const f of el.files){try{const dataUrl=await sizeImg(f);const r=await call('photo',{servicoId:s.id,dataUrl,legenda:''});if(r.ok){(s.fotos=s.fotos||[]).push({url:r.url,legenda:'',quando:agora()})}else toast(r.erro||'Falha no envio da foto.')}catch(x){toast('Não consegui ler a foto.')}}
+    await save('Servicos',s);return render();
+  }
+  if(!k)return;
+  if(k==='adm-base'){ui.adm.base=el.value;return render()}
+  if(k==='adm-per'){ui.adm.per=el.value;return render()}
+  if(k==='ret-tipo'){ui.retTipo=el.value;return render()}
+  if(k==='f-cli'){const f=ui.cadastro||(ui.cadastro={});f.novoCliente=el.value==='__novo';f.clienteId=f.novoCliente?'':el.value;f.veiculoId='';f.novoVeiculo=false;return render()}
+  if(k==='f-vei'){const f=ui.cadastro;f.novoVeiculo=el.value==='__novo';f.veiculoId=f.novoVeiculo?'':el.value;return render()}
+  const s=ui.sid&&getS(ui.sid);if(!s)return;
+  const i=+el.dataset.i;
+  if(k==='peca-nome')s.pecas[i].nome=el.value;
+  else if(k==='peca-qtd')s.pecas[i].qtd=el.value;
+  else if(k==='peca-valor')s.pecas[i].valor=el.value;
+  else if(k==='peca-custo')s.pecas[i].custo=el.value;
+  else if(k==='mo')s.maoDeObra=el.value;
+  else if(k==='gar')s.garantia=el.value;
+  else if(k==='obs')s.obs=el.value;
+  else if(k==='prev')s.previsao=el.value;
+  else if(k==='res')s.resultado=el.value;
+  else if(k==='pend')s.pendencias=el.value;
+  else if(k==='iobs'){const x=(s.inspecao||{})[el.dataset.id];if(x)x.o=el.value}
+  else if(k==='foto-leg')s.fotos[i].legenda=el.value;
+  else if(k==='emailAut'){s.emailAutorizado=el.checked;if(!el.checked)s.emailAuto=false}
+  else if(k==='emailAuto')s.emailAuto=el.checked;
+  await save('Servicos',s);
+  if(['peca-qtd','peca-valor','peca-custo','mo','emailAut'].includes(k))render();
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='busca-c'){ui.qc=e.target.value;const l=$('#lista-c');if(l)l.innerHTML=clientesHtml()}
+  if(e.target.id==='busca'){ui.q=e.target.value;const l=$('#lista');if(l)l.innerHTML=listaHtml()}
+  if(e.target.id==='vtxt')ui.voiceText=e.target.value;
+  if(e.target.id==='otxt')ui.orcText=e.target.value;
+  if(e.target.id==='atxt')ui.assText=e.target.value;
+});
+
+/* ---------- início ---------- */
+function rota(){
+  const h=location.hash||'';
+  if(h.startsWith('#c-')){ui.fromAdmin=false;loadClient(h.slice(3));return true}
+  return false;
+}
+window.addEventListener('hashchange',()=>{if(!rota()&&ui.view==='client'){ui.view=PIN?'admin':'login';render()}});
+if(!rota())render();
+
+</script>
+</body>
+</html>
